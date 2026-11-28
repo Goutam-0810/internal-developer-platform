@@ -946,7 +946,7 @@ _build_local_images() {
         docker build -t "${img_repo}:${img_tag}" -f - . <<'DOCKERFILE'
 FROM python:3.13-slim
 EXPOSE 8080
-CMD ["python3", "-c", "import http.server, socketserver; socketserver.TCPServer(('',8080), http.server.SimpleHTTPRequestHandler).serve_forever()"]
+CMD ["python3", "-c", "import http.server, socketserver; class_body = type('Handler', (http.server.SimpleHTTPRequestHandler,), {'do_GET': lambda self: (self.send_response(200 if self.path in ['/ready', '/healthz', '/metrics'] else 404), self.end_headers(), self.wfile.write(b'ok'))}); socketserver.TCPServer.allow_reuse_address=True; socketserver.TCPServer(('',8080), class_body).serve_forever()"]
 DOCKERFILE
       fi
       docker push "${img_repo}:${img_tag}"
@@ -1518,6 +1518,7 @@ timer_start "9. Gatekeeper + Kyverno (parallel)"
 # one's own internal CRD/webhook-ready wait) still run before Step 10, so the
 # existing invariant — Gatekeeper's and Kyverno's webhooks must be Ready
 # before Steps 10–13 apply resources — is preserved exactly.
+_s9_log=""; _s9_pid=""; _s9b_log=""; _s9b_pid=""
 if ! $SKIP_POLICIES; then
   log "Step 9: Installing OPA/Gatekeeper..."
   _s9_log=$(mktemp)
