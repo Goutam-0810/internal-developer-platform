@@ -65,9 +65,9 @@ env:
   # Reuses the Backstage Postgres instance (pgvector image) rather than standing up
   # new infra — see docs/agentic-platform.md Phase 4. In local Kind, the postgres
   # container from local/backstage/docker-compose.yml is only reachable from cluster
-  # pods via host.docker.internal (same pattern idp-mcp-server uses to reach Backstage).
+  # pods through the shared Docker network (backstage_default), using the postgres service DNS name.
   - name: POSTGRES_HOST
-    value: "host.docker.internal"
+    value: "postgres"
   - name: POSTGRES_PORT
     value: "5432"
   - name: POSTGRES_USER
