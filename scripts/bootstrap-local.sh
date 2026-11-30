@@ -1239,6 +1239,16 @@ if ! $SKIP_OBS; then
   kubectl apply -f "$(dirname "$0")/../kubernetes/monitoring/grafana-finops-dashboard-configmap.yaml"
   kubectl apply -f "$(dirname "$0")/../kubernetes/monitoring/grafana-sre-dashboard-configmap.yaml"
 
+  # Grafana's admin password is never committed. The chart reads this Secret
+  # on startup; the bootstrap script also rotates an existing admin password
+  # through Grafana's API below without deleting its persistent database.
+  _grafana_admin_password="$(grep -E '^GRAFANA_ADMIN_PASSWORD=' "${ROOT_DIR}/local/backstage/.env" | cut -d= -f2-)"
+  [[ -n "$_grafana_admin_password" ]] || { warn "GRAFANA_ADMIN_PASSWORD is empty; run --start-backstage to generate local secrets."; exit 1; }
+  kubectl create secret generic grafana-admin-credentials \
+    --from-literal=admin-user=admin \
+    --from-literal=admin-password="$_grafana_admin_password" \
+    -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+
   helm_upgrade_cached prometheus monitoring prometheus-community/kube-prometheus-stack \
     --namespace monitoring \
     --values "$(dirname "$0")/../local/observability/prometheus-stack-values.yaml" \
@@ -1277,7 +1287,29 @@ if ! $SKIP_OBS; then
   # network namespace and do have busybox wget, so exec into that one instead.
   # Observed 2026-09-11 against grafana/grafana:13.2.1-distroless.
   _GRAFANA_EXEC=(kubectl exec -n monitoring deploy/prometheus-grafana -c grafana-sc-dashboard --)
-  _GRAFANA_AUTH="Authorization: Basic $(printf 'admin:admin' | base64)"
+  _grafana_port_forward_pid=""
+  kubectl port-forward -n monitoring svc/prometheus-grafana 3000:80 >/tmp/idp-grafana-port-forward.log 2>&1 &
+  _grafana_port_forward_pid=$!
+  for _i in {1..20}; do
+    curl -fsS http://localhost:3000/api/health >/dev/null 2>&1 && break
+    sleep 2
+  done
+  _grafana_auth_code="$(curl -sS -o /dev/null -w '%{http_code}' -u "admin:${_grafana_admin_password}" http://localhost:3000/api/user || true)"
+  if [[ "$_grafana_auth_code" != "200" ]]; then
+    _old_auth_code="$(curl -sS -o /dev/null -w '%{http_code}' -u admin:admin http://localhost:3000/api/user || true)"
+    if [[ "$_old_auth_code" == "200" ]]; then
+      _rotate_code="$(curl -sS -o /dev/null -w '%{http_code}' -X PUT -u admin:admin \
+        -H 'Content-Type: application/json' \
+        -d "{\\"oldPassword\\":\\"admin\\",\\"newPassword\\":\\"$_grafana_admin_password\\",\\"confirmNew\\":\\"$_grafana_admin_password\\"}" \
+        http://localhost:3000/api/user/password || true)"
+      [[ "$_rotate_code" == "200" ]] || warn "Grafana password rotation API returned HTTP ${_rotate_code}."
+    else
+      warn "Existing Grafana credentials differ from the known previous local default; no destructive reset was attempted."
+    fi
+  fi
+  kill "$_grafana_port_forward_pid" 2>/dev/null || true
+  wait "$_grafana_port_forward_pid" 2>/dev/null || true
+  _GRAFANA_AUTH="Authorization: Basic $(printf 'admin:%s' "$_grafana_admin_password" | base64)"
 
   log "  Waiting for Grafana API to be ready..."
   for _i in {1..24}; do
