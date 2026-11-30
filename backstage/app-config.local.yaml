@@ -9,6 +9,8 @@ app:
   # Kubernetes info is still available via entity tabs in the catalog.
   # catalog-graph plugin is fully removed from App.tsx (showed no data locally).
   extensions:
+    - page:custom-pages/copilot-metrics:
+        disabled: true
     - page:kubernetes:
         disabled: true
 
