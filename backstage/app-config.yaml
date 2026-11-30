@@ -6,6 +6,8 @@ app:
   packages: all
 
   extensions:
+    - page:custom-pages/copilot-metrics:
+        disabled: true
     # The custom platform-home page extension (packages/app/src/extensions.tsx)
     # owns path: / — do NOT also point page:catalog at / here, the two
     # conflict and whichever wins leaves the other's nav item dead-ending on
