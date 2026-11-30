@@ -47,10 +47,10 @@ Give Docker **13 GB** for the core platform, or **16 GB** for everything includi
 
 ### Install
 
-Click **"Use this template"** on GitHub, then:
+Clone this repository, then:
 
 ```bash
-git clone https://github.com/<you>/<your-repo>.git && cd <your-repo>
+git clone https://github.com/Goutam-0810/internal-developer-platform.git && cd internal-developer-platform
 ./scripts/setup.sh
 ```
 
