@@ -3611,7 +3611,7 @@ function CopilotMetricsPage() {
 
   useEffect(() => {
     fetchApi
-      .fetch(`${base}/api/proxy/github-copilot/orgs/moatazeldebsy/copilot/metrics`)
+      .fetch(`${base}/api/proxy/github-copilot/orgs/Goutam-0810/copilot/metrics`)
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then(data => setDays(Array.isArray(data) ? data.slice(-28) : []))
       .catch(() => { setDays(generateDemoCopilotData()); setIsDemo(true); })
@@ -3623,7 +3623,7 @@ function CopilotMetricsPage() {
   // likely to fall back to demo data even when the metrics fetch succeeds.
   useEffect(() => {
     fetchApi
-      .fetch(`${base}/api/proxy/github-copilot/orgs/moatazeldebsy/copilot/billing/seats?per_page=100`)
+      .fetch(`${base}/api/proxy/github-copilot/orgs/Goutam-0810/copilot/billing/seats?per_page=100`)
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then((data: CopilotSeatData) => Array.isArray(data?.seats) ? setSeats(data) : Promise.reject(new Error('bad shape')))
       .catch(() => { setSeats(generateDemoSeatData()); setIsSeatsDemo(true); })
@@ -3635,7 +3635,7 @@ function CopilotMetricsPage() {
     setRepoLoading(true);
     setIsRepoDemo(false);
     fetchApi
-      .fetch(`${base}/api/proxy/github-copilot/repos/moatazeldebsy/${selectedRepo}/copilot/metrics`)
+      .fetch(`${base}/api/proxy/github-copilot/repos/Goutam-0810/${selectedRepo}/copilot/metrics`)
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then(data => setRepoDays(Array.isArray(data) ? data.slice(-28) : []))
       .catch(() => { setRepoDays(generateDemoRepoCopilotData(selectedRepo)); setIsRepoDemo(true); })
