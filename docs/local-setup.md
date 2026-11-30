@@ -146,7 +146,7 @@ triggers a catalog export and prints every URL. Open
 on the configured base URL).
 
 After changing code under `backstage/app/packages/`, run the same command again;
-config-only changes need just `docker compose -f local/backstage/docker-compose.yml restart backstage`.
+config-only changes need just `docker compose --env-file local/backstage/.env -f local/backstage/docker-compose.yml restart backstage`.
 If you restart Docker Compose yourself, `--update-backstage-ip` rewires the ingress.
 
 ## Access services
