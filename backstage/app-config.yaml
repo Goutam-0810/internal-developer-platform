@@ -52,7 +52,7 @@ aiStack:
   enabled: false
 
 organization:
-  name: My Organization
+  name: Goutam Singh's Developer Platform
 
 backend:
   # baseUrl and listen.port are env-specific — set in app-config.local.yaml or app-config.aws.yaml
@@ -123,16 +123,10 @@ auth:
         clientSecret: ${AUTH_GITHUB_CLIENT_SECRET:-not-configured}
         signIn:
           resolvers:
-            # dangerouslyAllowSignInWithoutUserInCatalog is deliberately false:
-            # a matching User entity only exists for real members of the
-            # GitHub org configured in catalog.providers.githubOrg (synced by
-            # @backstage/plugin-catalog-backend-module-github-org), so this is
-            # what actually restricts sign-in to org members. A brand-new org
-            # member can't sign in until the next sync tick — see ADR-0004.
-            - resolver: usernameMatchingUserEntityName
-              dangerouslyAllowSignInWithoutUserInCatalog: false
-            - resolver: emailMatchingUserEntityProfileEmail
-              dangerouslyAllowSignInWithoutUserInCatalog: false
+            # Match the immutable GitHub account ID to the User entity
+            # registered in catalog/users/goutam.yaml. No GitHub Organization
+            # membership or email-domain matching is required.
+            - resolver: userIdMatchingUserEntityAnnotation
 
 scaffolder:
   defaultAuthor:
@@ -152,12 +146,12 @@ catalog:
     # and each environment registers backstage/catalog/all-templates.yaml itself
     # (type: file locally, type: url on AWS) to avoid double-registering every
     # template once per environment. See app-config.local.yaml / app-config.aws.yaml.
-    # backstage/catalog/catalog-info.yaml used to hold 7 hand-written Groups
-    # and 14 fictional Users here — deleted; Users/Groups are now synced from
-    # catalog.providers.githubOrg instead, see ADR-0004. No location entry for
-    # that path any more (an empty file resolves to a null YAML document,
-    # which the catalog reader rejects rather than treating as "no entities").
-    # Auto-discover team Group entities created by the team-namespace scaffold template
+    # Hand-maintained catalog identity for a personal GitHub account.
+    - type: file
+      target: /catalog/users/*.yaml
+      rules:
+        - allow: [User]
+    # Group entities are committed by the team-namespace scaffolder.
     - type: file
       target: /catalog/groups/*.yaml
       rules:
@@ -235,67 +229,12 @@ catalog:
       rules:
         - allow: [Component]
 
-  # GitHub org auto-discovery — finds repos tagged with the `idp`, `idp-app` or
-  # `idp-service` topic that contain a catalog-info.yaml. The scaffolder
-  # templates tag new repos via publish:github `topics:` — mobile apps get
-  # `idp-app`, backend/frontend services get `idp-service` — so all three must
-  # be listed here. The DORA exporter only reports repos the catalog knows, and
-  # a scaffolded service's one-off catalog:register location is lost whenever
-  # the Postgres volume is pruned (bootstrap-local.sh --destroy): without its
-  # topic here, ArgoCD keeps deploying services/<name>/ while Backstage no
-  # longer shows it.
-  # Add either topic to a pre-existing repo you want imported. Limiting
-  # discovery by topic avoids scanning every fork/archived/tooling repo in the
-  # org every 15 minutes (GitHub API rate-limit pressure).
-  # Requires GITHUB_TOKEN with read:org + repo scopes in local/.env.
-  providers:
-    github:
-      idpOrg:
-        organization: moatazeldebsy
-        catalogPath: /catalog-info.yaml
-        filters:
-          branch: main
-          topic:
-            include: [idp, idp-app, idp-service]
-        schedule:
-          frequency: { minutes: 15 }
-          timeout: { minutes: 3 }
-        # Auto-delete catalog entities whose source repo no longer carries the
-        # idp topic (e.g. after decommissioning removes the topic). Without this,
-        # stale entities persist as orphans and their TechDocs reappear on fresh installs.
-        orphanStrategy: delete
+  # Personal GitHub accounts do not expose organization-wide discovery.
+  # Existing platform entities are loaded from the checked-in catalog locations;
+  # newly scaffolded repositories are registered by the scaffolder. DORA uses
+  # the GitHub user-repositories/search APIs for this account.
 
-  # Overlay annotations for Group entities synced from GitHub Org Teams
-  # (catalog.providers.githubOrg) — cost budgets/namespaces aren't something
-  # GitHub knows about, so idpGithubOrgTeamMetadataModule (backend) merges
-  # these in via a TeamTransformer, keyed by GitHub team slug. Powers the
-  # Budget entity tab. Shared across local/AWS since budgets aren't
-  # environment-specific.
-  teamMetadata:
-    platform-team:
-      costBudgetMonthlyUsd: "2000"
-      costNamespace: "services,services-dev,monitoring,argocd,kagent"
-    data-team:
-      costBudgetMonthlyUsd: "800"
-      costNamespace: "services-dev,services"
-    ml-team:
-      costBudgetMonthlyUsd: "1500"
-      costNamespace: "ml-platform,services-dev"
-    android-team:
-      costBudgetMonthlyUsd: "300"
-      costNamespace: "services-dev,services"
-    ios-team:
-      costBudgetMonthlyUsd: "300"
-      costNamespace: "services-dev,services"
-    frontend-team:
-      costBudgetMonthlyUsd: "400"
-      costNamespace: "services-dev,services"
-    backend-team:
-      costBudgetMonthlyUsd: "600"
-      costNamespace: "services-dev,services"
-    qa-platform-team:
-      costBudgetMonthlyUsd: "200"
-      costNamespace: "services-dev"
+  # Group ownership and budget annotations live directly on catalog Group entities.
 
 kubernetes:
   # Without this the plugin only fetches core workload types, so a service
