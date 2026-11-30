@@ -100,7 +100,7 @@ spec:
       name: Open PR to apply ExternalSecret
       action: publish:github:pull-request
       input:
-        repoUrl: github.com?repo=backstage-platform-template&owner=moatazeldebsy
+        repoUrl: github.com?repo=backstage-platform-template&owner=Goutam-0810
         title: "feat(${{ parameters.serviceName }}): add ${{ parameters.secretKey }} secret"
         branchName: secret/${{ parameters.serviceName }}-${{ parameters.secretKey | lower | replace('_', '-') }}
         description: |
