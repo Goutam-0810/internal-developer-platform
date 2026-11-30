@@ -1,6 +1,6 @@
 # Mobile Developer Guide
 
-This guide helps iOS, Android, and Flutter developers get started with the Internal Developer Platform. For a full template reference see [docs/mobile-platform.md](https://moatazeldebsy.github.io/backstage-platform-template/mobile-platform/).
+This guide helps iOS, Android, and Flutter developers get started with the Internal Developer Platform. For a full template reference see [docs/mobile-platform.md](https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/mobile-platform.md).
 
 ## Golden Path: Create Your First App
 
