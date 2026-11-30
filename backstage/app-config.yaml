@@ -281,8 +281,6 @@ techInsights:
     entityOwnershipFactRetriever:
       cadence: '10-59/30 * * * *'
 
-ragSearch:
-
 # Compliance watcher (idpComplianceWatcher.ts) — reads idp-entity-facts above
 # on a schedule and notifies on a true->false regression. Reuses the same
 # env vars already wired for the send_notification MCP tool (SLACK_WEBHOOK_URL)
