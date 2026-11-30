@@ -108,7 +108,7 @@ spec:
                       - github.com
                     allowedOwners:
                       - Goutam-0810
-                      - moatazeldebsy
+                      - Goutam-0810
               required:
                 - repoUrl
             - properties:
