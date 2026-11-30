@@ -108,6 +108,15 @@ spec:
           githubOwner: ${{ parameters.githubOwner }}
           platformRepo: ${{ parameters.platformRepo }}
 
+    - id: fetch-catalog-index
+      name: Add the new Group to the AWS catalog index
+      action: fetch:template
+      input:
+        url: ./catalog-index-skeleton
+        targetPath: backstage/catalog
+        values:
+          teamName: ${{ parameters.teamName }}
+
     - id: fetch-k8s
       name: Render Kubernetes manifests
       action: fetch:template
