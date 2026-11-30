@@ -17,21 +17,21 @@ variable "domain_name" {
 }
 
 variable "github_org" {
-  description = "GitHub organisation or username that owns the IDP repos (used in OIDC trust policy)"
+  description = "GitHub account login (personal account or organization) that owns the IDP repositories (used in OIDC trust policy)"
   type        = string
 }
 
 variable "platform_repo" {
   description = <<-EOT
     Name of the platform repository allowed to assume the GitHub Actions role.
-    Scopes the OIDC trust policy to a single repo rather than the whole org —
-    important because the scaffolder creates new repos under the same org, and
+    Scopes the OIDC trust policy to one platform repository rather than the entire account —
+    important because the scaffolder creates service repos under the same owner, and
     the role can push to every service's ECR repo and is cluster-admin in EKS.
     Mirrors PLATFORM_REPO in
     .idp-config.env.
   EOT
   type        = string
-  default     = "backstage-platform-template"
+  default     = "internal-developer-platform"
 }
 
 variable "environment" {
