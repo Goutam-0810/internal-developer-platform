@@ -36,13 +36,10 @@ spec:
           pattern: '^[a-z][a-z0-9-]{1,28}[a-z0-9]$'
           ui:autofocus: true
         ownerGroup:
-          title: Owner group
+          title: Parent Backstage group
           type: string
-          description: Backstage group that owns this namespace
-          ui:field: OwnerPicker
-          ui:options:
-            catalogFilter:
-              kind: Group
+          default: platform-team
+          description: Name of the parent Group entity (for example, platform-team).
         costCenter:
           title: Cost center
           type: string
