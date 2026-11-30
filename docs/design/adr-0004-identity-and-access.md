@@ -76,16 +76,16 @@ Each of these is tracked, none is scheduled:
 ## GitHub Org ingestion adopted (2026-09-10)
 
 The blocker in Decision §2 — `organization(login:)` failing against a personal
-GitHub account — is confirmed exactly as predicted: `moatazeldebsy` (the
+GitHub account — is confirmed exactly as predicted: `upstream-personal-account` (the
 account the platform repo and scaffolded services live under) is a personal
 account, and the org-sync query fails against it with "Could not resolve to
-an Organization with the login of 'moatazeldebsy'." GitHub does not allow
+an Organization with the login of 'upstream-personal-account'." GitHub does not allow
 converting a personal account into an Org, so identity sync targets a
-**separate** real Org, `platform-demo-idp`, created for this purpose — the
-platform repo stays under `moatazeldebsy` and is unaffected.
+**separate** real Org, `upstream-example-organization`, created for this purpose — the
+platform repo stays under `upstream-personal-account` and is unaffected.
 `catalog.providers.github.idpOrg` (component/repo discovery) still points at
-`moatazeldebsy`; only `catalog.providers.githubOrg` (identity sync) points at
-`platform-demo-idp`. `@backstage/plugin-catalog-backend-module-github-org` is installed
+`upstream-personal-account`; only `catalog.providers.githubOrg` (identity sync) points at
+`upstream-example-organization`. `@backstage/plugin-catalog-backend-module-github-org` is installed
 and registered (`backstage/app/packages/backend/src/index.ts`), and
 `catalog.providers.githubOrg.idpOrgSync` (previously inert in
 `app-config.aws.yaml` only) is live in both `app-config.aws.yaml` and
@@ -136,12 +136,12 @@ Consequences:
   that slug — these were created in the org as part of rollout (one-time,
   outside this repo) since template ownership defaults assume they exist. The
   `qa-team` name was renamed to `qa-platform-team` across the repo to match the
-  slug actually chosen when the team was created in `platform-demo-idp`.
-- **The `platform-demo-idp` / `moatazeldebsy` split is a personalisation
+  slug actually chosen when the team was created in `upstream-example-organization`.
+- **The `upstream-example-organization` / `upstream-personal-account` split is a personalisation
   variable, not a hardcoded value.** `scripts/placeholders.conf` gained a
-  `GITHUB_TEAMS_ORG` row (placeholder `platform-demo-idp`, literal
-  `platform-demo-idp`) alongside the existing `GITHUB_ORG` row (literal
-  `moatazeldebsy`) — this repo is itself a GitHub template other adopters
+  `GITHUB_TEAMS_ORG` row (placeholder `upstream-example-organization`, literal
+  `upstream-example-organization`) alongside the existing `GITHUB_ORG` row (literal
+  `upstream-personal-account`) — this repo is itself a GitHub template other adopters
   fork, so nothing about *this* deployment's org names may be baked in as a
   literal outside the manifest. Left blank at the `setup.sh` prompt,
   `GITHUB_TEAMS_ORG` defaults to whatever `GITHUB_ORG` resolves to (see the
@@ -162,7 +162,7 @@ Consequences:
   `addOrUpdateRepoPermissionsInOrg`. This only actually grants anything when
   the repo owner is an Org (`user.data.type === 'Organization'`).
 - **`allowedOwners` on the `repoUrl` field defaults to the teams Org first,
-  `moatazeldebsy` second** — `[platform-demo-idp, moatazeldebsy]` — on all 33
+  `upstream-personal-account` second** — `[upstream-example-organization, upstream-personal-account]` — on all 33
   repo-creating templates. Every Group an adopter can pick as `owner` is now
   sourced from the same GitHub Org (`catalog.providers.githubOrg`), so a
   disconnected default that put new repos under a *different* account by
