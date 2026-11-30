@@ -660,12 +660,12 @@ _start_backstage() {
   [[ -f "$backstage_env" ]] || cp "${ROOT_DIR}/local/backstage/.env.example" "$backstage_env"
   _ensure_local_secret() {
     local key="$1" line value
-    line="$(grep -E "^\${key}=" "$backstage_env" 2>/dev/null || true)"
+    line="$(grep -E "^${key}=" "$backstage_env" 2>/dev/null || true)"
     value="${line#*=}"
     if [[ -z "$value" ]]; then
       value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
       if [[ -n "$line" ]]; then
-        sed -i.bak "s|^\${key}=.*|\${key}=\${value}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+        sed -i.bak "s|^${key}=.*|${key}=\${value}|" "$backstage_env" && rm -f "${backstage_env}.bak"
       else
         printf '%s=%s\n' "$key" "$value" >> "$backstage_env"
       fi
@@ -1142,14 +1142,14 @@ log "  K8s credentials written to local/backstage/.env"
 # rotating it silently would log every signed-in user out.
 if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
   for _key in POSTGRES_PASSWORD GRAFANA_ADMIN_PASSWORD; do
-    _line="$(grep -E "^\${_key}=" "${ROOT_DIR}/local/backstage/.env" || true)"
+    _line="$(grep -E "^${_key}=" "${ROOT_DIR}/local/backstage/.env" || true)"
     _value="${_line#*=}"
     if [[ -z "$_value" ]]; then
       _value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
       if [[ -n "$_line" ]]; then
-        sed -i.bak "s|^\${_key}=.*|\${_key}=\${_value}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+        sed -i.bak "s|^${_key}=.*|${_key}=\${_value}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
       else
-        printf '%s=%s\\n' "$_key" "$_value" >> "${ROOT_DIR}/local/backstage/.env"
+        printf '%s=%s\n' "$_key" "$_value" >> "${ROOT_DIR}/local/backstage/.env"
       fi
       log "Generated ${_key} in local/backstage/.env (value hidden)."
     fi
