@@ -112,15 +112,8 @@ auth:
         sessionDuration: { days: 7 }
         signIn:
           resolvers:
-            # dangerouslyAllowSignInWithoutUserInCatalog: false on both — a
-            # matching User entity only exists for real members of the org
-            # configured in catalog.providers.githubOrg below (synced by
-            # @backstage/plugin-catalog-backend-module-github-org), same
-            # restriction as app-config.aws.yaml. See ADR-0004.
-            - resolver: usernameMatchingUserEntityName
-              dangerouslyAllowSignInWithoutUserInCatalog: false
-            - resolver: emailMatchingUserEntityProfileEmail
-              dangerouslyAllowSignInWithoutUserInCatalog: false
+            # Match the stable GitHub user ID annotation on the personal User entity.
+            - resolver: userIdMatchingUserEntityAnnotation
 
 integrations:
   github:
