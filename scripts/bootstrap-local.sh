@@ -667,7 +667,7 @@ _start_backstage() {
       if [[ -n "$line" ]]; then
         sed -i.bak "s|^\${key}=.*|\${key}=\${value}|" "$backstage_env" && rm -f "${backstage_env}.bak"
       else
-        printf '%s=%s\\n' "$key" "$value" >> "$backstage_env"
+        printf '%s=%s\n' "$key" "$value" >> "$backstage_env"
       fi
       log "Generated ${key} in local/backstage/.env (value hidden)."
     fi
@@ -1140,6 +1140,22 @@ log "  K8s credentials written to local/backstage/.env"
 #
 # Only fills a missing or empty value. An existing secret is never overwritten:
 # rotating it silently would log every signed-in user out.
+if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
+  for _key in POSTGRES_PASSWORD GRAFANA_ADMIN_PASSWORD; do
+    _line="$(grep -E "^\${_key}=" "${ROOT_DIR}/local/backstage/.env" || true)"
+    _value="${_line#*=}"
+    if [[ -z "$_value" ]]; then
+      _value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
+      if [[ -n "$_line" ]]; then
+        sed -i.bak "s|^\${_key}=.*|\${_key}=\${_value}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+      else
+        printf '%s=%s\\n' "$_key" "$_value" >> "${ROOT_DIR}/local/backstage/.env"
+      fi
+      log "Generated ${_key} in local/backstage/.env (value hidden)."
+    fi
+  done
+fi
+
 if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
   _bas_line="$(grep -E '^BACKSTAGE_AUTH_SECRET=' "${ROOT_DIR}/local/backstage/.env" || true)"
   _bas_val="${_bas_line#BACKSTAGE_AUTH_SECRET=}"
