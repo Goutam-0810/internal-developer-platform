@@ -7368,7 +7368,7 @@ function AdminPage() {
 
   return (
     <Page themeId="tool">
-      <Header title="Admin" subtitle="Platform configuration · user management · plugin settings" />
+      <Header title="Admin" subtitle="Personal GitHub account · catalog users and teams · platform configuration" />
       <Content>
         <Paper style={{ padding: '8px 16px', marginBottom: 20, background: '#fff8e1', border: '1px solid #ffe082' }}>
           <Typography variant="body2" style={{ color: '#7c6000' }}>
@@ -7445,7 +7445,6 @@ function AdminPage() {
                         <Chip size="small" label={p.enabled ? 'enabled' : 'disabled'}
                           style={{ background: p.enabled ? '#4caf50' : '#9e9e9e', color: '#fff', fontSize: 10, fontWeight: 600 }} />
                       </TableCell>
-                      <TableCell><Button size="small" style={{ fontSize: 11 }}>Config</Button></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
