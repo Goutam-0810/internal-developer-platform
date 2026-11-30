@@ -304,7 +304,7 @@ done
 
 
 # Derived: Backstage OAuth callback URL (display-only, not a placeholder).
-BACKSTAGE_URL="${BACKSTAGE_URL:-http://localhost:3000}"
+BACKSTAGE_URL="${BACKSTAGE_URL:-http://backstage.idp.local}"
 BACKSTAGE_CALLBACK_URL="${BACKSTAGE_URL}/api/auth/github/handler/frame"
 
 # ── Confirmation ─────────────────────────────────────────────────────────────
