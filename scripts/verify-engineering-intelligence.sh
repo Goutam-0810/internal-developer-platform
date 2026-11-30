@@ -83,9 +83,10 @@ fi
 log "Starting Postgres and the metrics stub"
 docker rm -f ei-backstage ei-stub ei-postgres >/dev/null 2>&1 || true
 docker network create "${NETWORK}" >/dev/null 2>&1 || true
+EI_POSTGRES_PASSWORD="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
 
 docker run -d --name ei-postgres --network "${NETWORK}" \
-  -e POSTGRES_USER=backstage -e POSTGRES_PASSWORD=backstage -e POSTGRES_DB=backstage \
+  -e POSTGRES_USER=backstage -e POSTGRES_PASSWORD="${EI_POSTGRES_PASSWORD}" -e POSTGRES_DB=backstage \
   pgvector/pgvector:pg17 >/dev/null
 
 docker run -d --name ei-stub --network "${NETWORK}" \
@@ -97,6 +98,8 @@ ok "Postgres accepting connections"
 log "Starting Backstage"
 docker run -d --name ei-backstage --network "${NETWORK}" -p "${PORT}:7007" \
   -v "${FIXTURES}:/verify:ro" \
+  -e POSTGRES_HOST=ei-postgres -e POSTGRES_PORT=5432 -e POSTGRES_USER=backstage \
+  -e POSTGRES_PASSWORD="${EI_POSTGRES_PASSWORD}" \
   "${IMAGE}" node packages/backend --config /verify/app-config.yaml >/dev/null
 
 # Readiness is "the init line appeared"; failure is "the container is gone".
