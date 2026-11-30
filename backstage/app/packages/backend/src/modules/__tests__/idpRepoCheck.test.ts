@@ -6,9 +6,9 @@ import { checkRepo, parseRepoUrl } from '../idpRepoCheck';
 
 describe('parseRepoUrl', () => {
   it('parses a RepoUrlPicker value', () => {
-    expect(parseRepoUrl('github.com?owner=moatazeldebsy&repo=flutter-demo')).toEqual({
+    expect(parseRepoUrl('github.com?owner=Goutam-0810&repo=flutter-demo')).toEqual({
       host: 'github.com',
-      owner: 'moatazeldebsy',
+      owner: 'Goutam-0810',
       repo: 'flutter-demo',
     });
   });
