@@ -122,7 +122,7 @@ spec:
           ownerGroup: ${{ parameters.ownerGroup }}
           costCenter: ${{ parameters.costCenter }}
           tier: ${{ parameters.tier }}
-          githubOrg: ${{ parameters.githubOwner }}
+          githubOwner: ${{ parameters.githubOwner }}
           platformRepo: ${{ parameters.platformRepo }}
           awsRegion: ${{ parameters.awsRegion }}
           iamRoleArn: ${{ parameters.iamRoleArn }}
