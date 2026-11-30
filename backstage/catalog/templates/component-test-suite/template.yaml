@@ -43,7 +43,7 @@ spec:
             allowedHosts:
               - github.com
             allowedOwners:
-              - moatazeldebsy
+              - Goutam-0810
         owner:
           title: Owner
           type: string
@@ -66,7 +66,7 @@ spec:
           title: Service Container Image
           type: string
           description: 'Image the service is built to in CI. Leave empty for ghcr.io/<owner>/<repo>:latest of the target repository — what the golden-path service templates publish.'
-          # No default: it used to be the literal 'ghcr.io/moatazeldebsy/<repo>:latest',
+          # No default: it used to be the literal 'ghcr.io/Goutam-0810/<repo>:latest',
           # which reached the workflow as-is ("invalid reference format").
         servicePort:
           title: Service Port
