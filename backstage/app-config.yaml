@@ -259,7 +259,7 @@ kubernetes:
           serviceAccountToken: ${K8S_SERVICE_ACCOUNT_TOKEN}
 
 techRadar:
-  url: https://raw.githubusercontent.com/moatazeldebsy/backstage-platform-template/main/backstage/catalog/tech-radar.json
+  url: https://raw.githubusercontent.com/Goutam-0810/internal-developer-platform/main/backstage/catalog/tech-radar.json
 
 # Tech Insights — developer scorecard fact collection.
 #
@@ -282,7 +282,6 @@ techInsights:
       cadence: '10-59/30 * * * *'
 
 ragSearch:
-  voyageApiKey: ${VOYAGE_API_KEY}
 
 # Compliance watcher (idpComplianceWatcher.ts) — reads idp-entity-facts above
 # on a schedule and notifies on a true->false regression. Reuses the same
