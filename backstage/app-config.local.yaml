@@ -92,7 +92,7 @@ auth:
   environment: development
   # Generated once by scripts/bootstrap-local.sh and stored in local/backstage/.env.
   session:
-    secret: ${AUTH_SESSION_SECRET:?set by scripts/bootstrap-local.sh}
+    secret: ${AUTH_SESSION_SECRET}
   providers:
     guest:
       # NODE_ENV is not set to "development" in the Docker container, so the guest
