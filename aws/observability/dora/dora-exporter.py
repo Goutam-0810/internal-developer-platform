@@ -10,7 +10,7 @@ Runs as a Kubernetes CronJob every 15 minutes.
 
 Environment variables:
   GITHUB_TOKEN        — GitHub PAT with repo + actions:read scope
-  GITHUB_ORG          — GitHub organisation (e.g. moatazeldebsy)
+  GITHUB_OWNER          — personal GitHub account (e.g. Goutam-0810)
   PUSHGATEWAY_URL     — Pushgateway base URL (e.g. http://prometheus-pushgateway.monitoring:9091)
   AWS_REGION          — AWS region for CloudWatch (default: us-east-1)
   LOOKBACK_HOURS      — how far back to query (default: 24)
@@ -32,7 +32,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger(__name__)
 
 GITHUB_TOKEN       = os.environ["GITHUB_TOKEN"]
-GITHUB_ORG         = os.environ.get("GITHUB_ORG", "moatazeldebsy")
+GITHUB_OWNER         = os.environ.get("GITHUB_OWNER", "Goutam-0810")
 PUSHGATEWAY_URL    = os.environ.get("PUSHGATEWAY_URL", "http://prometheus-pushgateway.monitoring.svc.cluster.local:9091")
 AWS_REGION         = os.environ.get("AWS_REGION", "us-east-1")
 LOOKBACK_HOURS     = int(os.environ.get("LOOKBACK_HOURS", "24"))
@@ -155,7 +155,7 @@ def get_service_repos() -> list:
         for topic in REPO_FILTER_TOPICS:
             results = gh_get(
                 "https://api.github.com/search/repositories",
-                {"q": f"user:{GITHUB_ORG} topic:{topic}", "per_page": 100},
+                {"q": f"user:{GITHUB_OWNER} topic:{topic}", "per_page": 100},
             )
             found = [r["name"] for r in results]
             log.info("  topic '%s': %d repo(s)", topic, len(found))
@@ -165,17 +165,14 @@ def get_service_repos() -> list:
         log.info("Found %d distinct repo(s) across topics %s: %s", len(repos), REPO_FILTER_TOPICS, repos)
         return repos
 
-    org_url  = f"https://api.github.com/orgs/{GITHUB_ORG}/repos"
-    user_url = "https://api.github.com/user/repos"
-    probe = requests.get(org_url, headers=GH_HEADERS, params={"per_page": 1}, timeout=10)
-    list_url = org_url if probe.status_code == 200 else user_url
-    log.info("Falling back to workflow-file check via %s", list_url)
-    all_repos = gh_get(list_url, {"per_page": 100, "type": "all"})
+    user_url = f"https://api.github.com/users/{GITHUB_OWNER}/repos"
+    log.info("Falling back to workflow-file check via personal-account endpoint %s", user_url)
+    all_repos = gh_get(user_url, {"per_page": 100, "type": "owner", "sort": "updated"})
     service_repos = []
     for repo in all_repos:
         name = repo["name"]
         check = requests.get(
-            f"https://api.github.com/repos/{GITHUB_ORG}/{name}/contents/.github/workflows/build-and-deploy.yml",
+            f"https://api.github.com/repos/{GITHUB_OWNER}/{name}/contents/.github/workflows/build-and-deploy.yml",
             headers=GH_HEADERS, timeout=10,
         )
         if check.status_code == 200:
@@ -187,7 +184,7 @@ def get_service_repos() -> list:
 def get_workflow_runs(repo: str, since: datetime) -> list:
     since_str = since.strftime("%Y-%m-%dT%H:%M:%SZ")
     return gh_get(
-        f"https://api.github.com/repos/{GITHUB_ORG}/{repo}/actions/runs",
+        f"https://api.github.com/repos/{GITHUB_OWNER}/{repo}/actions/runs",
         {"per_page": 100, "created": f">={since_str}"}
     )
 
@@ -217,7 +214,7 @@ def get_runs_by_service(repo: str, runs: list) -> dict:
             continue
         try:
             jobs = gh_get(
-                f"https://api.github.com/repos/{GITHUB_ORG}/{repo}/actions/runs/{run_id}/jobs",
+                f"https://api.github.com/repos/{GITHUB_OWNER}/{repo}/actions/runs/{run_id}/jobs",
                 {"per_page": 100},
             )
         except Exception as exc:                      # noqa: BLE001 - best effort
@@ -292,7 +289,7 @@ def get_recent_pull_requests(repo: str) -> list:
     is the trade the rate limit demands.
     """
     return gh_get(
-        f"https://api.github.com/repos/{GITHUB_ORG}/{repo}/pulls",
+        f"https://api.github.com/repos/{GITHUB_OWNER}/{repo}/pulls",
         {"state": "closed", "sort": "updated", "direction": "desc", "per_page": 100},
         max_pages=1,
     )
@@ -428,7 +425,7 @@ def push_to_gateway(job: str, service: str, metrics: dict, team: str = "unknown"
 
 def get_repo_topics(repo: str) -> list[str]:
     try:
-        data = gh_get(f"https://api.github.com/repos/{GITHUB_ORG}/{repo}/topics")
+        data = gh_get(f"https://api.github.com/repos/{GITHUB_OWNER}/{repo}/topics")
         return data[0].get("names", []) if data else []
     except Exception:
         return []
@@ -509,7 +506,7 @@ def prune_stale_services(current: set) -> None:
 
 def main():
     since = datetime.now(timezone.utc) - timedelta(hours=LOOKBACK_HOURS)
-    log.info("Collecting DORA metrics since %s for org %s", since.isoformat(), GITHUB_ORG)
+    log.info("Collecting DORA metrics since %s for GitHub owner %s", since.isoformat(), GITHUB_OWNER)
 
     repos = get_service_repos()
     all_deploy_freq, all_lead_times, all_cfr, all_mttr = [], [], [], []
