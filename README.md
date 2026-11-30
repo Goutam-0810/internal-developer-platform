@@ -8,8 +8,6 @@
 [![CI](https://github.com/Goutam-0810/internal-developer-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Goutam-0810/internal-developer-platform/actions/workflows/ci.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Goutam-0810_internal-developer-platform&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Goutam-0810_internal-developer-platform)
 [![Docs](https://img.shields.io/badge/docs-repository-blue)](docs/)
-[![Live demo](https://img.shields.io/badge/live%20demo-try%20it-36baa2)](https://moatazeldebsy.github.io/backstage-platform-template/demo/)
-[![Roadmap](https://img.shields.io/badge/roadmap-GitHub%20Project-8250df)](https://github.com/users/moatazeldebsy/projects/5)
 
 A Backstage developer portal, golden-path Helm chart, 59 scaffold templates, an AI/ML platform and full observability — wired to both a local Kind cluster and AWS EKS. Runs locally in ~15 minutes.
 
@@ -97,7 +95,6 @@ All URLs and credentials: [Local Setup → Access services](docs/local-setup.md#
 | [AI Assistant](docs/ai-assistant.md) | KAgent, MCP servers, AI Gateway, Langfuse |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common local and AWS issues |
 | [Design decisions](docs/design/) | ADRs |
-| [Roadmap](https://github.com/users/moatazeldebsy/projects/5) | GitHub Project board |
 
 Documentation is maintained in the [`docs/`](docs/) directory.
 
