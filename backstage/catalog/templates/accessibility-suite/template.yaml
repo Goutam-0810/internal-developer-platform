@@ -77,7 +77,7 @@ spec:
                       - github.com
                     allowedOwners:
                       - platform-demo-idp
-                      - moatazeldebsy
+                      - Goutam-0810
               required:
                 - repoUrl
             - properties:
@@ -92,7 +92,7 @@ spec:
                     allowedHosts:
                       - github.com
                     allowedOwners:
-                      - moatazeldebsy
+                      - Goutam-0810
               required:
                 - targetRepoUrl
 
