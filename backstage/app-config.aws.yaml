@@ -357,7 +357,7 @@ integrations:
       token: ${GITHUB_TOKEN}
 
 techRadar:
-  url: https://raw.githubusercontent.com/Goutam-0810/backstage-platform-template/main/backstage/catalog/tech-radar.json
+  url: https://raw.githubusercontent.com/Goutam-0810/internal-developer-platform/main/backstage/catalog/tech-radar.json
 
 techdocs:
   publisher:
