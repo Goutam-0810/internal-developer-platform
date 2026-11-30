@@ -16,7 +16,7 @@ Deploy the platform to AWS EKS. Locally it costs nothing; on AWS budget roughly
 ./scripts/setup.sh
 ```
 
-Replaces `moatazeldebsy` and the other placeholders, creates the `.env` files and
+Replaces repository-owner placeholders with your GitHub account login, creates the `.env` files and
 `terraform/terraform.tfvars`, and creates the Terraform state bucket.
 
 ### Step 2: Bootstrap AWS infrastructure
