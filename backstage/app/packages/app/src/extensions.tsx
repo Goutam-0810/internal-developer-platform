@@ -7307,10 +7307,8 @@ const searchPage = PageBlueprint.make({
 });
 
 // ── Admin Panel ────────────────────────────────────────────────────────────────
-// Platform admin overview: user list from catalog (live, github-org-synced —
-// see idpGithubOrgTeamMetadata.ts / ADR-0004), a static plugin table, and the
-// configured catalog entity providers (target org + schedule, real config —
-// not a live run-history, since the catalog backend exposes none over the API).
+// Platform admin overview: live User and Group entities from the catalog,
+// a plugin inventory, and the personal GitHub account used by this deployment.
 
 const PLUGIN_TABLE = [
   { name: 'Catalog',     version: '1.12.0', enabled: true },
@@ -7359,27 +7357,14 @@ function AdminPage() {
   };
   const getUserRole = (u: any) => (getUserTeams(u).includes(ADMIN_TEAM_REF) ? 'admin' : 'member');
 
-  const githubOrgUrl = configApi.getOptionalString('externalLinks.githubOrgUrl');
-
-  // Real, config-derived provider list — not a live run-history (the catalog
-  // backend doesn't expose one over the API), but the schedule and target org
-  // here are the actual values the running backend was configured with.
-  const repoDiscoveryConfig = configApi.getOptionalConfig('catalog.providers.github.idpOrg');
-  const orgSyncConfig       = configApi.getOptionalConfig('catalog.providers.githubOrg');
   const CATALOG_PROVIDERS = [
-    repoDiscoveryConfig && {
-      name: 'GitHub repo discovery',
-      target: repoDiscoveryConfig.getOptionalString('organization') ?? '—',
-      frequencyMin: repoDiscoveryConfig.getOptionalNumber('schedule.frequency.minutes'),
-      entities: null as number | null,
-    },
-    orgSyncConfig && {
-      name: 'GitHub Org Team sync',
-      target: (orgSyncConfig.getOptionalStringArray('orgs') ?? []).join(', ') || '—',
-      frequencyMin: orgSyncConfig.getOptionalNumber('schedule.frequency.minutes'),
+    {
+      name: 'Static catalog locations',
+      target: 'Goutam-0810/internal-developer-platform',
+      frequencyMin: null as number | null,
       entities: userCount !== null && groupCount !== null ? userCount + groupCount : null,
     },
-  ].filter((p): p is NonNullable<typeof p> => Boolean(p));
+  ];
 
   return (
     <Page themeId="tool">
@@ -7398,15 +7383,6 @@ function AdminPage() {
           <Paper style={{ flex: '1 1 360px' }}>
             <Box display="flex" alignItems="center" style={{ padding: '12px 16px', borderBottom: '1px solid #eee' }}>
               <Typography variant="h6" style={{ flex: 1 }}>Users</Typography>
-              <Button
-                variant="contained" color="primary" size="small" style={{ fontSize: 12 }}
-                href={githubOrgUrl ?? '#'}
-                target="_blank" rel="noopener noreferrer"
-                disabled={!githubOrgUrl}
-                title={githubOrgUrl ? 'Manage org membership on GitHub' : 'externalLinks.githubOrgUrl is not configured'}
-              >
-                + Invite User
-              </Button>
             </Box>
             <TableContainer>
               <MuiTable size="small">
@@ -7420,25 +7396,9 @@ function AdminPage() {
                 </TableHead>
                 <TableBody>
                   {users.length === 0 && !loading && (
-                    // Fallback demo rows
-                    [
-                      { name: 'Moataz Nabil', email: 'moatazeldebsy@gmail.com', team: 'platform-team', role: 'admin' },
-                      { name: 'Jane Smith',   email: 'jane@example.com',         team: 'quality-team',  role: 'member' },
-                      { name: 'Alex Chen',    email: 'alex@example.com',         team: 'payments-team', role: 'member' },
-                    ].map(u => (
-                      <TableRow key={u.name} hover>
-                        <TableCell>
-                          <Typography variant="body2" style={{ fontWeight: 500 }}>{u.name}</Typography>
-                          <Typography variant="caption" color="textSecondary">{u.email}</Typography>
-                        </TableCell>
-                        <TableCell><Chip size="small" label={u.team} style={{ fontSize: 10, height: 18 }} /></TableCell>
-                        <TableCell>
-                          <Chip size="small" label={u.role}
-                            style={{ fontSize: 10, background: u.role === 'admin' ? '#e3f2fd' : '#f5f5f5', color: u.role === 'admin' ? '#1976d2' : '#555' }} />
-                        </TableCell>
-                        <TableCell><Button size="small" style={{ fontSize: 11 }}>Edit</Button></TableCell>
-                      </TableRow>
-                    ))
+                    <TableRow><TableCell colSpan={4}>
+                      <Typography variant="body2" color="textSecondary">No User entities are registered yet. Add users under backstage/catalog/users and refresh the catalog.</Typography>
+                    </TableCell></TableRow>
                   )}
                   {users.map(u => (
                     <TableRow key={u.metadata?.name} hover>
@@ -7518,7 +7478,7 @@ function AdminPage() {
                   <TableRow key={p.name} hover>
                     <TableCell><Typography variant="caption">{p.name}</Typography></TableCell>
                     <TableCell><Typography variant="caption" style={{ fontFamily: 'monospace' }}>{p.target}</Typography></TableCell>
-                    <TableCell><Typography variant="caption">{p.frequencyMin ? `every ${p.frequencyMin}m` : '—'}</Typography></TableCell>
+                    <TableCell><Typography variant="caption">{p.frequencyMin ? `every ${p.frequencyMin}m` : 'manual / scaffolder'}</Typography></TableCell>
                     <TableCell align="right"><Typography variant="caption" style={{ fontFamily: 'monospace' }}>{p.entities ?? '—'}</Typography></TableCell>
                   </TableRow>
                 ))}
