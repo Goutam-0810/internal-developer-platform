@@ -105,9 +105,9 @@ done
 _COMPOSE_BASE="${ROOT_DIR}/local/backstage/docker-compose.yml"
 _COMPOSE_RANCHER="${ROOT_DIR}/local/backstage/docker-compose.rancher.yml"
 if [[ "$PROVIDER" == "rancher-desktop" ]]; then
-  COMPOSE_CMD="docker compose -f ${_COMPOSE_BASE} -f ${_COMPOSE_RANCHER}"
+  COMPOSE_CMD="docker compose --env-file ${ROOT_DIR}/local/backstage/.env -f ${_COMPOSE_BASE} -f ${_COMPOSE_RANCHER}"
 else
-  COMPOSE_CMD="docker compose -f ${_COMPOSE_BASE}"
+  COMPOSE_CMD="docker compose --env-file ${ROOT_DIR}/local/backstage/.env -f ${_COMPOSE_BASE}"
 fi
 
 # ── Docker deep-clean helper ──────────────────────────────────────────────────
@@ -654,6 +654,28 @@ _ai_stack_installed() {
 # export. Run after 'bootstrap-local.sh' finishes, or as a day-2 restart path.
 _start_backstage() {
   step "Starting Backstage..."
+
+  # Generate strong local credentials once. Existing values are preserved.
+  local backstage_env="${ROOT_DIR}/local/backstage/.env"
+  [[ -f "$backstage_env" ]] || cp "${ROOT_DIR}/local/backstage/.env.example" "$backstage_env"
+  _ensure_local_secret() {
+    local key="$1" line value
+    line="$(grep -E "^\${key}=" "$backstage_env" 2>/dev/null || true)"
+    value="${line#*=}"
+    if [[ -z "$value" ]]; then
+      value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
+      if [[ -n "$line" ]]; then
+        sed -i.bak "s|^\${key}=.*|\${key}=\${value}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+      else
+        printf '%s=%s\\n' "$key" "$value" >> "$backstage_env"
+      fi
+      log "Generated ${key} in local/backstage/.env (value hidden)."
+    fi
+  }
+  _ensure_local_secret POSTGRES_PASSWORD
+  _ensure_local_secret GRAFANA_ADMIN_PASSWORD
+  _ensure_local_secret BACKSTAGE_AUTH_SECRET
+  POSTGRES_PASSWORD="$(grep -E '^POSTGRES_PASSWORD=' "$backstage_env" | cut -d= -f2-)"
   if [[ "$PROVIDER" == "kind" ]]; then
     kubectl config use-context "kind-${CLUSTER_NAME}" 2>/dev/null || true
     # Docker Desktop resets inotify limits on every VM restart (i.e. after every
@@ -703,6 +725,9 @@ _start_backstage() {
     write_backstage_ai_overlay false
   fi
 
+  log "Starting PostgreSQL and applying the configured password without deleting its volume..."
+  ${COMPOSE_CMD} up -d postgres
+  ${COMPOSE_CMD} exec -T postgres psql -U backstage -d backstage -c "ALTER USER backstage WITH PASSWORD '${POSTGRES_PASSWORD}';"
   log "Building and starting Backstage Docker Compose..."
   ${COMPOSE_CMD} build backstage
   ${COMPOSE_CMD} up -d
@@ -763,7 +788,7 @@ _start_backstage() {
   echo "  Backstage:      http://backstage.idp.local   (or http://localhost:3000)"
   echo "  hello-service:  http://hello-service.idp.local"
   echo "  ArgoCD:         http://argocd.idp.local"
-  echo "  Grafana:        http://grafana.idp.local      (admin / admin)"
+  echo "  Grafana:        http://grafana.idp.local      (admin / password stored in local/backstage/.env)"
   echo "  Prometheus:     http://prometheus.idp.local"
   echo "  AlertManager:   http://alertmanager.idp.local"
   echo "  Pushgateway:    http://pushgateway.idp.local"
