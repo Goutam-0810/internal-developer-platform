@@ -729,6 +729,10 @@ _start_backstage() {
 
   log "Starting PostgreSQL and applying the configured password without deleting its volume..."
   ${COMPOSE_CMD} up -d postgres
+  for _i in {1..30}; do
+    if ${COMPOSE_CMD} exec -T postgres pg_isready -U backstage >/dev/null 2>&1; then break; fi
+    sleep 2
+  done
   ${COMPOSE_CMD} exec -T postgres psql -U backstage -d backstage -c "ALTER USER backstage WITH PASSWORD '${POSTGRES_PASSWORD}';"
   log "Building and starting Backstage Docker Compose..."
   ${COMPOSE_CMD} build backstage
