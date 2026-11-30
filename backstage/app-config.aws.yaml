@@ -422,22 +422,7 @@ catalog:
       rules:
         - allow: [Component, System, API, Resource, Location, User, Group, Domain]
 
-  # Keep the topic list in sync with app-config.yaml — scaffolder templates tag
-  # new repos `idp-app` (mobile) or `idp-service` (services/frontends), so all
-  # three topics must be included or the catalog (and therefore the DORA
-  # exporter, which only reports catalogued repos) misses them.
-  providers:
-    github:
-      idpOrg:
-        organization: Goutam-0810
-        catalogPath: /catalog-info.yaml
-        filters:
-          branch: main
-          topic:
-            include: [idp, idp-app, idp-service]
-        schedule:
-          frequency: { minutes: 15 }
-          timeout: { minutes: 3 }
+  # Personal-account repository entities are registered explicitly and by scaffolder.
 
 
 # Backstage permission framework.
