@@ -105,7 +105,7 @@ spec:
               - github.com
             allowedOwners:
               - platform-demo-idp
-              - moatazeldebsy
+              - Goutam-0810
 
   steps:
     # Resolve the platform URLs for THIS environment. The skeleton used to
