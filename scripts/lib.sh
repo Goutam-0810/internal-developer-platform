@@ -1350,12 +1350,11 @@ run_personalization_pass() {
     fi
   done
 
-  # Legacy YOUR_ORG alias — PACTFLOW_ORG if set, else GITHUB_ORG.
+  # Legacy YOUR_ORG alias is only a PactFlow workspace alias.
+  # A GitHub personal-account login is not a PactFlow organization slug.
   local legacy_org=""
   if [[ -n "${PACTFLOW_ORG:-}" && "$PACTFLOW_ORG" != "YOUR_PACTFLOW_ORG" ]]; then
     legacy_org="$PACTFLOW_ORG"
-  elif [[ -n "${GITHUB_ORG:-}" && "$GITHUB_ORG" != "YOUR_GITHUB_ORG" ]]; then
-    legacy_org="$GITHUB_ORG"
   fi
   if [[ -n "$legacy_org" && "$legacy_org" != "YOUR_ORG" ]]; then
     sed_args+=(-e "s|YOUR_ORG|${legacy_org}|g")
