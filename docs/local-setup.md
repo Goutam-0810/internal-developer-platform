@@ -155,7 +155,7 @@ If you restart Docker Compose yourself, `--update-backstage-ip` rewires the ingr
 |---------|-----|-------------|
 | Backstage | http://backstage.idp.local | guest or GitHub |
 | hello-service | http://hello-service.idp.local | — |
-| Grafana | http://grafana.idp.local | `admin` / `admin` |
+| Grafana | http://grafana.idp.local | `admin` / generated password in `local/backstage/.env` |
 | ArgoCD | http://argocd.idp.local | `admin` / see below |
 | Prometheus · Alertmanager | http://prometheus.idp.local · http://alertmanager.idp.local | — |
 | Argo Rollouts | http://argo-rollouts.idp.local | — |
@@ -184,13 +184,13 @@ locally (documented in `.env.example`), or in Secrets Manager on AWS.
 
 | Integration | What you need | Without it |
 |---|---|---|
-| **GitHub** | `GITHUB_TOKEN` (scopes `repo`, `read:org`, `workflow`, `delete_repo`) | No catalog import or scaffolding to real repos. The one worth setting |
+| **GitHub** | `GITHUB_TOKEN` (classic PAT scopes `repo`, `workflow`; no organization scope) | No catalog import or scaffolding to real repos. The one worth setting |
 | GitHub OAuth | `AUTH_GITHUB_CLIENT_ID` / `_SECRET` | Guest mode only |
 | SonarCloud / Snyk | `SONAR_TOKEN` / `SNYK_TOKEN` | Security tab empty; scaffolded CI skips those steps |
 | Datadog | `DD_API_KEY` + `DD_APP_KEY` | Datadog tab empty |
 | PagerDuty | `PAGERDUTY_TOKEN` | On-Call tab empty |
 | Jira | `JIRA_URL` + `JIRA_TOKEN` = base64(`email:api_token`) | Jira tab empty |
-| Voyage AI | `VOYAGE_API_KEY` | `/ai-search` returns 503 |
+| Voyage AI | `VOYAGE_API_KEY` | RAG semantic embeddings are skipped; Backstage still starts normally |
 | Firebase Test Lab | `GCP_SERVICE_ACCOUNT_KEY` | Mobile test templates scaffold, but their CI can't authenticate |
 | LambdaTest / BrowserStack / Sauce Labs | `LT_*` / `BROWSERSTACK_*` / `SAUCE_*` | Device-farm CI can't authenticate |
 
