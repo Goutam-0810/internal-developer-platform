@@ -1575,7 +1575,7 @@ function ScorecardEntityContent() {
 
       <Box mt={2}>
         <Typography variant="caption" color="textSecondary">
-          Programme reference: <Link href="https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/shift-left.md" target="_blank" rel="noopener">docs/shift-left.md</Link>
+          Programme reference: <Link href="https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/shift-left.md" target="_blank" rel="noopener">docs/shift-left.md</Link>
         </Typography>
       </Box>
     </Content>
@@ -4451,7 +4451,7 @@ function TeamBudgetEntityContent() {
           <Box mt={2}>
             <Typography variant="caption" color="textSecondary">
               Annotations: <code>idp.io/cost-budget-monthly-usd</code> · <code>idp.io/cost-namespace</code> ·{' '}
-              <Link href="https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/dora-finops.md" target="_blank" rel="noopener">
+              <Link href="https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/dora-finops.md" target="_blank" rel="noopener">
                 docs/dora-finops.md ↗
               </Link>
             </Typography>
@@ -4682,7 +4682,7 @@ function SloEntityContent() {
           <Box mt={2}>
             <Typography variant="caption" color="textSecondary">
               Annotations: <code>idp.io/slo-availability-target</code> · <code>idp.io/sloth-service</code> ·{' '}
-              <Link href="https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/sre-reliability.md" target="_blank" rel="noopener">
+              <Link href="https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/sre-reliability.md" target="_blank" rel="noopener">
                 docs/sre-reliability.md ↗
               </Link>
             </Typography>
@@ -6556,10 +6556,10 @@ const DEMO_TOKENS = [
 ];
 
 const INTEGRATIONS = [
-  { name: 'GitHub',    bg: '#24292e', label: '⎇', detail: 'moatazeldebsy · Connected Jun 1',       connected: true  },
+  { name: 'GitHub',    bg: '#24292e', label: '⎇', detail: 'Goutam-0810 · Personal GitHub account',       connected: true  },
   { name: 'Slack',     bg: '#E01E5A', label: 'S', detail: 'workspace: idp-platform · #platform-support', connected: true  },
-  { name: 'Jira',      bg: '#0052CC', label: 'J', detail: 'idp-platform.atlassian.net · project: IDP', connected: true  },
-  { name: 'PagerDuty', bg: '#06AC38', label: 'PD',detail: 'Platform On-Call · moataz@pagerduty.com',   connected: true  },
+  { name: 'Jira',      bg: '#0052CC', label: 'J', detail: 'Jira · not connected', connected: true  },
+  { name: 'PagerDuty', bg: '#06AC38', label: 'PD',detail: 'PagerDuty · not connected',   connected: true  },
   { name: 'Grafana',   bg: '#F46800', label: 'G', detail: 'grafana.idp.local · not linked to account', connected: false },
 ];
 
@@ -7820,7 +7820,7 @@ const DEMO_LANGFUSE_MODELS: LangfuseModelUsage[] = [
 ];
 
 const DEMO_LANGFUSE_TRACES: LangfuseTrace[] = [
-  { id: 'c1a90f2b', name: 'idp-assistant',      agent: 'idp-assistant',      user: 'user:default/moataz', latency: '4.2s',  cost: '$0.0041', timestamp: '2 min ago' },
+  { id: 'c1a90f2b', name: 'idp-assistant',      agent: 'idp-assistant',      user: 'user:default/goutam', latency: '4.2s',  cost: '$0.0041', timestamp: '2 min ago' },
   { id: '7be31d04', name: 'qa-assistant',       agent: 'qa-assistant',       user: '—',                   latency: '2.8s',  cost: '$0.0012', timestamp: '11 min ago' },
   { id: '9f04ca77', name: 'cost-agent',         agent: 'cost-agent',         user: 'user:default/moataz', latency: '6.1s',  cost: '$0.0089', timestamp: '1 hour ago' },
   { id: '2d77b810', name: 'platform-assistant', agent: 'platform-assistant', user: '—',                   latency: '11.4s', cost: '$0.0154', timestamp: '3 hours ago' },
