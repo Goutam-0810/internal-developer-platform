@@ -73,7 +73,7 @@ spec:
               - github.com
             allowedOwners:
               - platform-demo-idp
-              - moatazeldebsy
+              - Goutam-0810
 
   steps:
     - id: fetch-template
