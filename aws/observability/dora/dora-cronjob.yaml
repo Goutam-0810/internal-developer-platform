@@ -111,8 +111,8 @@ spec:
                     secretKeyRef:
                       name: dora-exporter-secret
                       key: GITHUB_TOKEN
-                - name: GITHUB_ORG
-                  value: "moatazeldebsy"
+                - name: GITHUB_OWNER
+                  value: "Goutam-0810"
                 - name: AWS_REGION
                   value: "us-east-1"
                 # 7 days, the conventional DORA reporting window. 24h was too
