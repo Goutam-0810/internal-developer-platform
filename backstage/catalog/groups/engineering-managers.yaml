@@ -10,4 +10,4 @@ spec:
     displayName: Engineering Managers
   children: []
   members:
-    - goutam
+    - user:default/goutam
