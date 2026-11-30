@@ -9,6 +9,8 @@ app:
   # Kubernetes info is still available via entity tabs in the catalog.
   # catalog-graph plugin is fully removed from App.tsx (showed no data locally).
   extensions:
+    - page:custom-pages/copilot-metrics:
+        disabled: true
     - page:kubernetes:
         disabled: true
 
@@ -78,7 +80,7 @@ backend:
     externalAccess:
       - type: static
         options:
-          token: "local-catalog-exporter-token"
+          token: ${CATALOG_EXPORTER_TOKEN}
           subject: catalog-exporter
   reading:
     allow:
@@ -88,13 +90,9 @@ backend:
 # Auth — enable guest provider so the UI works without GitHub OAuth credentials.
 auth:
   environment: development
-  # Required by the github provider's sessionDuration below. Unlike AWS
-  # (app-config.aws.yaml sets this from ${AUTH_SESSION_SECRET} in Secrets
-  # Manager) there is no secret store locally, so this falls back to a fixed
-  # development value. It only ever signs cookies on a localhost-only Backstage.
-  # Set AUTH_SESSION_SECRET in local/backstage/.env to override.
+  # Generated once by scripts/bootstrap-local.sh and stored in local/backstage/.env.
   session:
-    secret: ${AUTH_SESSION_SECRET:-local-development-session-secret-not-a-credential}
+    secret: ${AUTH_SESSION_SECRET}
   providers:
     guest:
       # NODE_ENV is not set to "development" in the Docker container, so the guest
@@ -112,20 +110,13 @@ auth:
         sessionDuration: { days: 7 }
         signIn:
           resolvers:
-            # dangerouslyAllowSignInWithoutUserInCatalog: false on both — a
-            # matching User entity only exists for real members of the org
-            # configured in catalog.providers.githubOrg below (synced by
-            # @backstage/plugin-catalog-backend-module-github-org), same
-            # restriction as app-config.aws.yaml. See ADR-0004.
-            - resolver: usernameMatchingUserEntityName
-              dangerouslyAllowSignInWithoutUserInCatalog: false
-            - resolver: emailMatchingUserEntityProfileEmail
-              dangerouslyAllowSignInWithoutUserInCatalog: false
+            # Match the stable GitHub user ID annotation on the personal User entity.
+            - resolver: userIdMatchingUserEntityAnnotation
 
 integrations:
   github:
     - host: github.com
-      token: ${GITHUB_TOKEN:-local-dev-no-github}
+      token: ${GITHUB_TOKEN:-}
 
 # Templates are registered per-environment (not in the shared app-config.yaml) to
 # avoid double-registering every template once via app-config.yaml and once via
@@ -155,12 +146,12 @@ integrations:
 # equivalent note in app-config.aws.yaml, which has the same requirement).
 catalog:
   locations:
-    # backstage/catalog/catalog-info.yaml used to hold 7 hand-written Groups
-    # and 14 fictional Users here — deleted; Users/Groups are now synced from
-    # catalog.providers.githubOrg instead, see ADR-0004. No location entry for
-    # that path any more (an empty file resolves to a null YAML document,
-    # which the catalog reader rejects rather than treating as "no entities").
-    # Auto-discover team Group entities created by the team-namespace scaffold template
+    # Personal account identity and platform Groups are maintained in YAML.
+    - type: file
+      target: /catalog/users/*.yaml
+      rules:
+        - allow: [User]
+    # Team Group entities are committed by the team-namespace scaffolder.
     - type: file
       target: /catalog/groups/*.yaml
       rules:
@@ -175,9 +166,7 @@ catalog:
       target: /catalog/mobile-catalog.yaml
       rules:
         - allow: [Component]
-    # QA platform component and QA Resource entities. qa-team / qa-engineer
-    # used to be hand-written here too — now synced from the GitHub Org
-    # (catalog.providers.githubOrg below) instead, see ADR-0004.
+    # QA platform component and QA Resource entities.
     - type: file
       target: /catalog/qa-catalog.yaml
       rules:
@@ -250,29 +239,7 @@ catalog:
       rules:
         - allow: [Template]
 
-  # GitHub Org Team sync — mirrors catalog.providers.githubOrg in
-  # app-config.aws.yaml. Requires @backstage/plugin-catalog-backend-module-github-org
-  # (index.ts) and GITHUB_TOKEN (read:org + read:user scopes) in local/.env.
-  # See ADR-0004 and the config-shape note in app-config.aws.yaml (this key is
-  # read directly, not nested under a named sub-key; `orgs` is plain strings).
-  #
-  # Deliberately NOT ${GITHUB_ORG} here: that variable drives the docker-compose
-  # personalization step (local/backstage/docker-compose.yml — rewrites every
-  # `moatazeldebsy` placeholder under /catalog to $GITHUB_ORG on container start
-  # when it's set to anything other than "moatazeldebsy"). Reusing it for the
-  # identity-sync org corrupted every scaffolder template's repoUrl/allowedOwners/
-  # techdocs-ref the moment GITHUB_ORG was set to a distinct identity org, and
-  # kept re-corrupting them on every container restart. Hardcode the identity org
-  # here instead, same as app-config.aws.yaml — it is independent of which
-  # account hosts this repo.
-  providers:
-    githubOrg:
-      id: idpOrgSync
-      githubUrl: https://github.com
-      orgs: [platform-demo-idp]
-      schedule:
-        frequency: { minutes: 30 }
-        timeout: { minutes: 5 }
+  # No GitHub Organization provider: this platform uses a personal account.
 
 # Browser-facing "open in new tab" links for the custom ArgoCD/Grafana/KAgent
 # pages — distinct from the `proxy:` targets below, which are server-side and
@@ -283,10 +250,7 @@ externalLinks:
   # owner/repo where agent-event-router files incident issues. The Incidents
   # page and entity tab read from here; it must match INCIDENT_REPO on the
   # router, or the UI shows an empty list while incidents are being filed.
-  incidentRepo: moatazeldebsy/backstage-platform-template
-  # "Invite User" on the /admin page — the GitHub Org that owns team/user
-  # identity (catalog.providers.githubOrg), not the repo-hosting account.
-  githubOrgUrl: https://github.com/orgs/platform-demo-idp/people
+  incidentRepo: Goutam-0810/internal-developer-platform
   argocd: http://argocd.idp.local
   grafana: http://grafana.idp.local
   kagent: http://kagent.idp.local
@@ -505,7 +469,6 @@ techdocs:
 # individuals on Pro/Max). Set CLAUDE_METRICS_INGEST_TOKEN in local/backstage/.env and point
 # Claude Code at http://backstage.idp.local/api/claude-metrics/otlp. Without the token the
 # plugin still starts and ingest answers 503. Setup, privacy and troubleshooting:
-# https://github.com/MoatazElDebsy/claude-metrics-viewer/blob/main/docs/opentelemetry.md
 # (mixed case on purpose: placeholders.conf rewrites the lowercase owner name when personalising)
 claudeMetrics:
   dataSource: otel

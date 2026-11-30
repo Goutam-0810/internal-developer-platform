@@ -1,0 +1,13 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: engineering-managers
+  title: Engineering Managers
+  description: Engineering leadership group for platform reporting
+spec:
+  type: team
+  profile:
+    displayName: Engineering Managers
+  children: []
+  members:
+    - user:default/goutam

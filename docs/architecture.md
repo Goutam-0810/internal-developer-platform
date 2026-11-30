@@ -11,10 +11,10 @@ Recorded as ADRs under `docs/design/`, so the reasoning survives the decision:
 - [ADR-0003: Incident records, and where their state lives](design/adr-0003-incident-management.md) —
   GitHub issues as the source of truth, one severity vocabulary, deterministic postmortems.
 - [ADR-0004: Identity and access](design/adr-0004-identity-and-access.md) —
-  why guest auth was removed from production, and how GitHub Org Team sync
-  became the source of truth for catalog Users/Groups and sign-in — including
-  the `GITHUB_TEAMS_ORG` personalisation variable for forks that host their
-  repo on a personal account but need a real Org for identity sync.
+  the historical organization-based identity design. It is superseded for this deployment by
+  [ADR-0010: Personal GitHub account integration](design/adr-0010-personal-github-account.md),
+  which uses reviewed catalog User/Group YAML and GitHub user-ID authentication.
+- [ADR-0010: Personal GitHub account integration](design/adr-0010-personal-github-account.md) — reviewed catalog identity, personal-account authentication, and non-organization team provisioning.
 - [ADR-0005: LLM serving and agent frameworks](design/adr-0005-llm-serving-and-agent-frameworks.md) —
   the mock vs Ollama vs vLLM split, one shared model server, and why LangGraph is a
   template rather than a platform service.
@@ -46,13 +46,13 @@ grant.
 
 | Plane | What's in it |
 |---|---|
-| **Experience** | The Backstage portal, the `idp` CLI and TechDocs for people; Claude Code, Copilot or any MCP client for agents. Sign-in is GitHub OAuth, with catalog groups synced from GitHub Org Teams |
+| **Experience** | The Backstage portal, the `idp` CLI and TechDocs for people; Claude Code, Copilot or any MCP client for agents. Sign-in is GitHub OAuth mapped to a reviewed catalog User entity; Groups are maintained as catalog YAML |
 | **Control** | Backstage: catalog, scaffolder (59 templates), Tech Insights scorecard plus the compliance watcher, RAG search, Engineering Intelligence; Terraform and Crossplane for infrastructure |
 | **Delivery** | Argo CD, Workflows and Rollouts; Kyverno guardrails; Kind or EKS with Karpenter; the approval service (human approvals + user consent for agent actions) and the agent event router |
 | **AI & ML** *(optional)* | The **AI Gateway** is the single entry point: agentgateway routes every MCP tool call and every model call, and LiteLLM behind it serves Anthropic and Bedrock with virtual keys and spend tracking. Behind it: 9 KAgent agents, 8 MCP servers, MLflow, Ollama, Langfuse and DeepEval |
 | **Observability** *(optional)* | Prometheus, Grafana, Loki, Tempo, Alertmanager; DORA, flaky-test and Tech Insights exporters; OpenCost and Sloth SLOs; Engineering Intelligence scoring |
 
-The diagram is generated from [`diagrams/platform-planes.html`](https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/diagrams/README.md), so update it there when a plane changes.
+The diagram is generated from [`diagrams/platform-planes.html`](https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/diagrams/README.md), so update it there when a plane changes.
 
 ## Local vs AWS at a glance
 
@@ -432,6 +432,6 @@ Stated plainly, because finding these by surprise is worse than reading them her
 
 | Limitation | Detail |
 |---|---|
-| **Coarse authorization** | Any authenticated user can run any of the 59 templates against any namespace — GitHub Org Team sync gates sign-in, not template execution. Catalog deletes are owner-scoped (#155). [ADR-0004](design/adr-0004-identity-and-access.md), issue #153 |
+| **Coarse authorization** | Any authenticated user can run any of the 59 templates against any namespace — catalog Group membership gates platform-admin permissions; team membership is maintained in catalog YAML. Catalog deletes are owner-scoped (#155). [ADR-0004](design/adr-0004-identity-and-access.md), issue #153 |
 | **Sloth has no in-cluster operator** | SLO rules are compiled ahead of time and committed (`scripts/generate-slo-rules.sh`); the `slo-drift` CI job fails a PR whose source and generated rules disagree. Backstage itself has no SLO yet (its metrics endpoint is #604) |
 | **No CI exercises an AWS bootstrap** | `terraform validate` and a guard against committed account ids is all that gates it |

@@ -1,7 +1,3 @@
-# qa-team / qa-engineer used to be hand-written here — deleted; now synced
-# from GitHub Org Teams instead (catalog.providers.githubOrg). Cost-budget
-# annotations for qa-team moved to catalog.teamMetadata in app-config.yaml,
-# see docs/design/adr-0004-identity-and-access.md.
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -23,7 +19,7 @@ metadata:
       url: http://grafana.idp.local/d/qa-metrics/qa-metrics
       icon: dashboard
     - title: Playwright E2E Reports
-      url: https://github.com/moatazeldebsy/backstage-platform-template/actions
+      url: https://github.com/Goutam-0810/backstage-platform-template/actions
       icon: github
 spec:
   type: platform-capability

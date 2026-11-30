@@ -107,8 +107,8 @@ spec:
                     allowedHosts:
                       - github.com
                     allowedOwners:
-                      - platform-demo-idp
-                      - moatazeldebsy
+                      - Goutam-0810
+                      - Goutam-0810
               required:
                 - repoUrl
             - properties:
@@ -131,7 +131,7 @@ spec:
           consumerName: ${{ parameters.consumerName }}
           providerName: ${{ parameters.providerName }}
           providerBaseUrl: 'http://localhost:8080'
-          pactBrokerUrl: 'https://moatazeldebsy.pactflow.io'
+          pactBrokerUrl: ''
           contractMcpServerUrl: ''
           githubOrg: ${{ (parameters.repoUrl | parseRepoUrl).owner }}
           repoName: ${{ (parameters.repoUrl | parseRepoUrl).repo }}

@@ -1575,7 +1575,7 @@ function ScorecardEntityContent() {
 
       <Box mt={2}>
         <Typography variant="caption" color="textSecondary">
-          Programme reference: <Link href="https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/shift-left.md" target="_blank" rel="noopener">docs/shift-left.md</Link>
+          Programme reference: <Link href="https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/shift-left.md" target="_blank" rel="noopener">docs/shift-left.md</Link>
         </Typography>
       </Box>
     </Content>
@@ -3611,7 +3611,7 @@ function CopilotMetricsPage() {
 
   useEffect(() => {
     fetchApi
-      .fetch(`${base}/api/proxy/github-copilot/orgs/moatazeldebsy/copilot/metrics`)
+      .fetch(`${base}/api/proxy/github-copilot/orgs/Goutam-0810/copilot/metrics`)
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then(data => setDays(Array.isArray(data) ? data.slice(-28) : []))
       .catch(() => { setDays(generateDemoCopilotData()); setIsDemo(true); })
@@ -3623,7 +3623,7 @@ function CopilotMetricsPage() {
   // likely to fall back to demo data even when the metrics fetch succeeds.
   useEffect(() => {
     fetchApi
-      .fetch(`${base}/api/proxy/github-copilot/orgs/moatazeldebsy/copilot/billing/seats?per_page=100`)
+      .fetch(`${base}/api/proxy/github-copilot/orgs/Goutam-0810/copilot/billing/seats?per_page=100`)
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then((data: CopilotSeatData) => Array.isArray(data?.seats) ? setSeats(data) : Promise.reject(new Error('bad shape')))
       .catch(() => { setSeats(generateDemoSeatData()); setIsSeatsDemo(true); })
@@ -3635,7 +3635,7 @@ function CopilotMetricsPage() {
     setRepoLoading(true);
     setIsRepoDemo(false);
     fetchApi
-      .fetch(`${base}/api/proxy/github-copilot/repos/moatazeldebsy/${selectedRepo}/copilot/metrics`)
+      .fetch(`${base}/api/proxy/github-copilot/repos/Goutam-0810/${selectedRepo}/copilot/metrics`)
       .then(r => r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))
       .then(data => setRepoDays(Array.isArray(data) ? data.slice(-28) : []))
       .catch(() => { setRepoDays(generateDemoRepoCopilotData(selectedRepo)); setIsRepoDemo(true); })
@@ -4451,7 +4451,7 @@ function TeamBudgetEntityContent() {
           <Box mt={2}>
             <Typography variant="caption" color="textSecondary">
               Annotations: <code>idp.io/cost-budget-monthly-usd</code> · <code>idp.io/cost-namespace</code> ·{' '}
-              <Link href="https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/dora-finops.md" target="_blank" rel="noopener">
+              <Link href="https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/dora-finops.md" target="_blank" rel="noopener">
                 docs/dora-finops.md ↗
               </Link>
             </Typography>
@@ -4682,7 +4682,7 @@ function SloEntityContent() {
           <Box mt={2}>
             <Typography variant="caption" color="textSecondary">
               Annotations: <code>idp.io/slo-availability-target</code> · <code>idp.io/sloth-service</code> ·{' '}
-              <Link href="https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/sre-reliability.md" target="_blank" rel="noopener">
+              <Link href="https://github.com/Goutam-0810/internal-developer-platform/blob/main/docs/sre-reliability.md" target="_blank" rel="noopener">
                 docs/sre-reliability.md ↗
               </Link>
             </Typography>
@@ -6556,10 +6556,10 @@ const DEMO_TOKENS = [
 ];
 
 const INTEGRATIONS = [
-  { name: 'GitHub',    bg: '#24292e', label: '⎇', detail: 'moatazeldebsy · Connected Jun 1',       connected: true  },
+  { name: 'GitHub',    bg: '#24292e', label: '⎇', detail: 'Goutam-0810 · Personal GitHub account',       connected: true  },
   { name: 'Slack',     bg: '#E01E5A', label: 'S', detail: 'workspace: idp-platform · #platform-support', connected: true  },
-  { name: 'Jira',      bg: '#0052CC', label: 'J', detail: 'idp-platform.atlassian.net · project: IDP', connected: true  },
-  { name: 'PagerDuty', bg: '#06AC38', label: 'PD',detail: 'Platform On-Call · moataz@pagerduty.com',   connected: true  },
+  { name: 'Jira',      bg: '#0052CC', label: 'J', detail: 'Jira · not connected', connected: true  },
+  { name: 'PagerDuty', bg: '#06AC38', label: 'PD',detail: 'PagerDuty · not connected',   connected: true  },
   { name: 'Grafana',   bg: '#F46800', label: 'G', detail: 'grafana.idp.local · not linked to account', connected: false },
 ];
 
@@ -7307,10 +7307,8 @@ const searchPage = PageBlueprint.make({
 });
 
 // ── Admin Panel ────────────────────────────────────────────────────────────────
-// Platform admin overview: user list from catalog (live, github-org-synced —
-// see idpGithubOrgTeamMetadata.ts / ADR-0004), a static plugin table, and the
-// configured catalog entity providers (target org + schedule, real config —
-// not a live run-history, since the catalog backend exposes none over the API).
+// Platform admin overview: live User and Group entities from the catalog,
+// a plugin inventory, and the personal GitHub account used by this deployment.
 
 const PLUGIN_TABLE = [
   { name: 'Catalog',     version: '1.12.0', enabled: true },
@@ -7359,31 +7357,18 @@ function AdminPage() {
   };
   const getUserRole = (u: any) => (getUserTeams(u).includes(ADMIN_TEAM_REF) ? 'admin' : 'member');
 
-  const githubOrgUrl = configApi.getOptionalString('externalLinks.githubOrgUrl');
-
-  // Real, config-derived provider list — not a live run-history (the catalog
-  // backend doesn't expose one over the API), but the schedule and target org
-  // here are the actual values the running backend was configured with.
-  const repoDiscoveryConfig = configApi.getOptionalConfig('catalog.providers.github.idpOrg');
-  const orgSyncConfig       = configApi.getOptionalConfig('catalog.providers.githubOrg');
   const CATALOG_PROVIDERS = [
-    repoDiscoveryConfig && {
-      name: 'GitHub repo discovery',
-      target: repoDiscoveryConfig.getOptionalString('organization') ?? '—',
-      frequencyMin: repoDiscoveryConfig.getOptionalNumber('schedule.frequency.minutes'),
-      entities: null as number | null,
-    },
-    orgSyncConfig && {
-      name: 'GitHub Org Team sync',
-      target: (orgSyncConfig.getOptionalStringArray('orgs') ?? []).join(', ') || '—',
-      frequencyMin: orgSyncConfig.getOptionalNumber('schedule.frequency.minutes'),
+    {
+      name: 'Static catalog locations',
+      target: 'Goutam-0810/internal-developer-platform',
+      frequencyMin: null as number | null,
       entities: userCount !== null && groupCount !== null ? userCount + groupCount : null,
     },
-  ].filter((p): p is NonNullable<typeof p> => Boolean(p));
+  ];
 
   return (
     <Page themeId="tool">
-      <Header title="Admin" subtitle="Platform configuration · user management · plugin settings" />
+      <Header title="Admin" subtitle="Personal GitHub account · catalog users and teams · platform configuration" />
       <Content>
         <Paper style={{ padding: '8px 16px', marginBottom: 20, background: '#fff8e1', border: '1px solid #ffe082' }}>
           <Typography variant="body2" style={{ color: '#7c6000' }}>
@@ -7398,15 +7383,6 @@ function AdminPage() {
           <Paper style={{ flex: '1 1 360px' }}>
             <Box display="flex" alignItems="center" style={{ padding: '12px 16px', borderBottom: '1px solid #eee' }}>
               <Typography variant="h6" style={{ flex: 1 }}>Users</Typography>
-              <Button
-                variant="contained" color="primary" size="small" style={{ fontSize: 12 }}
-                href={githubOrgUrl ?? '#'}
-                target="_blank" rel="noopener noreferrer"
-                disabled={!githubOrgUrl}
-                title={githubOrgUrl ? 'Manage org membership on GitHub' : 'externalLinks.githubOrgUrl is not configured'}
-              >
-                + Invite User
-              </Button>
             </Box>
             <TableContainer>
               <MuiTable size="small">
@@ -7420,25 +7396,9 @@ function AdminPage() {
                 </TableHead>
                 <TableBody>
                   {users.length === 0 && !loading && (
-                    // Fallback demo rows
-                    [
-                      { name: 'Moataz Nabil', email: 'moatazeldebsy@gmail.com', team: 'platform-team', role: 'admin' },
-                      { name: 'Jane Smith',   email: 'jane@example.com',         team: 'quality-team',  role: 'member' },
-                      { name: 'Alex Chen',    email: 'alex@example.com',         team: 'payments-team', role: 'member' },
-                    ].map(u => (
-                      <TableRow key={u.name} hover>
-                        <TableCell>
-                          <Typography variant="body2" style={{ fontWeight: 500 }}>{u.name}</Typography>
-                          <Typography variant="caption" color="textSecondary">{u.email}</Typography>
-                        </TableCell>
-                        <TableCell><Chip size="small" label={u.team} style={{ fontSize: 10, height: 18 }} /></TableCell>
-                        <TableCell>
-                          <Chip size="small" label={u.role}
-                            style={{ fontSize: 10, background: u.role === 'admin' ? '#e3f2fd' : '#f5f5f5', color: u.role === 'admin' ? '#1976d2' : '#555' }} />
-                        </TableCell>
-                        <TableCell><Button size="small" style={{ fontSize: 11 }}>Edit</Button></TableCell>
-                      </TableRow>
-                    ))
+                    <TableRow><TableCell colSpan={4}>
+                      <Typography variant="body2" color="textSecondary">No User entities are registered yet. Add users under backstage/catalog/users and refresh the catalog.</Typography>
+                    </TableCell></TableRow>
                   )}
                   {users.map(u => (
                     <TableRow key={u.metadata?.name} hover>
@@ -7485,7 +7445,6 @@ function AdminPage() {
                         <Chip size="small" label={p.enabled ? 'enabled' : 'disabled'}
                           style={{ background: p.enabled ? '#4caf50' : '#9e9e9e', color: '#fff', fontSize: 10, fontWeight: 600 }} />
                       </TableCell>
-                      <TableCell><Button size="small" style={{ fontSize: 11 }}>Config</Button></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -7518,7 +7477,7 @@ function AdminPage() {
                   <TableRow key={p.name} hover>
                     <TableCell><Typography variant="caption">{p.name}</Typography></TableCell>
                     <TableCell><Typography variant="caption" style={{ fontFamily: 'monospace' }}>{p.target}</Typography></TableCell>
-                    <TableCell><Typography variant="caption">{p.frequencyMin ? `every ${p.frequencyMin}m` : '—'}</Typography></TableCell>
+                    <TableCell><Typography variant="caption">{p.frequencyMin ? `every ${p.frequencyMin}m` : 'manual / scaffolder'}</Typography></TableCell>
                     <TableCell align="right"><Typography variant="caption" style={{ fontFamily: 'monospace' }}>{p.entities ?? '—'}</Typography></TableCell>
                   </TableRow>
                 ))}
@@ -7860,7 +7819,7 @@ const DEMO_LANGFUSE_MODELS: LangfuseModelUsage[] = [
 ];
 
 const DEMO_LANGFUSE_TRACES: LangfuseTrace[] = [
-  { id: 'c1a90f2b', name: 'idp-assistant',      agent: 'idp-assistant',      user: 'user:default/moataz', latency: '4.2s',  cost: '$0.0041', timestamp: '2 min ago' },
+  { id: 'c1a90f2b', name: 'idp-assistant',      agent: 'idp-assistant',      user: 'user:default/goutam', latency: '4.2s',  cost: '$0.0041', timestamp: '2 min ago' },
   { id: '7be31d04', name: 'qa-assistant',       agent: 'qa-assistant',       user: '—',                   latency: '2.8s',  cost: '$0.0012', timestamp: '11 min ago' },
   { id: '9f04ca77', name: 'cost-agent',         agent: 'cost-agent',         user: 'user:default/moataz', latency: '6.1s',  cost: '$0.0089', timestamp: '1 hour ago' },
   { id: '2d77b810', name: 'platform-assistant', agent: 'platform-assistant', user: '—',                   latency: '11.4s', cost: '$0.0154', timestamp: '3 hours ago' },

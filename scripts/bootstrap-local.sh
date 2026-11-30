@@ -105,9 +105,9 @@ done
 _COMPOSE_BASE="${ROOT_DIR}/local/backstage/docker-compose.yml"
 _COMPOSE_RANCHER="${ROOT_DIR}/local/backstage/docker-compose.rancher.yml"
 if [[ "$PROVIDER" == "rancher-desktop" ]]; then
-  COMPOSE_CMD="docker compose -f ${_COMPOSE_BASE} -f ${_COMPOSE_RANCHER}"
+  COMPOSE_CMD="docker compose --env-file ${ROOT_DIR}/local/backstage/.env -f ${_COMPOSE_BASE} -f ${_COMPOSE_RANCHER}"
 else
-  COMPOSE_CMD="docker compose -f ${_COMPOSE_BASE}"
+  COMPOSE_CMD="docker compose --env-file ${ROOT_DIR}/local/backstage/.env -f ${_COMPOSE_BASE}"
 fi
 
 # ── Docker deep-clean helper ──────────────────────────────────────────────────
@@ -654,6 +654,44 @@ _ai_stack_installed() {
 # export. Run after 'bootstrap-local.sh' finishes, or as a day-2 restart path.
 _start_backstage() {
   step "Starting Backstage..."
+
+  # Generate strong local credentials once. Existing values are preserved.
+  local backstage_env="${ROOT_DIR}/local/backstage/.env"
+  [[ -f "$backstage_env" ]] || cp "${ROOT_DIR}/local/backstage/.env.example" "$backstage_env"
+  _ensure_local_secret() {
+    local key="$1" line value
+    line="$(grep -E "^${key}=" "$backstage_env" 2>/dev/null || true)"
+    value="${line#*=}"
+    if [[ -z "$value" ]]; then
+      value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
+      if [[ -n "$line" ]]; then
+        sed -i.bak "s|^${key}=.*|${key}=${value}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+      else
+        printf '%s=%s\n' "$key" "$value" >> "$backstage_env"
+      fi
+      log "Generated ${key} in local/backstage/.env (value hidden)."
+    fi
+  }
+  _ensure_local_secret POSTGRES_PASSWORD
+  _ensure_local_secret GRAFANA_ADMIN_PASSWORD
+  _ensure_local_secret AUTH_SESSION_SECRET
+  _ensure_local_secret CATALOG_EXPORTER_TOKEN
+  _ensure_local_secret BACKSTAGE_AUTH_SECRET
+  _github_owner="${GITHUB_ORG:-Goutam-0810}"
+  if grep -q '^GITHUB_OWNER=' "$backstage_env"; then
+    sed -i.bak "s|^GITHUB_OWNER=.*|GITHUB_OWNER=${_github_owner}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+  else
+    echo "GITHUB_OWNER=${_github_owner}" >> "$backstage_env"
+  fi
+  _shared_token="$(grep -E '^GITHUB_TOKEN=' "${ROOT_DIR}/local/.env" 2>/dev/null | cut -d= -f2- | tr -d '"' || true)"
+  if [[ -n "$_shared_token" ]]; then
+    if grep -q '^GITHUB_TOKEN=' "$backstage_env"; then
+      sed -i.bak "s|^GITHUB_TOKEN=.*|GITHUB_TOKEN=${_shared_token}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+    else
+      echo "GITHUB_TOKEN=${_shared_token}" >> "$backstage_env"
+    fi
+  fi
+  POSTGRES_PASSWORD="$(grep -E '^POSTGRES_PASSWORD=' "$backstage_env" | cut -d= -f2-)"
   if [[ "$PROVIDER" == "kind" ]]; then
     kubectl config use-context "kind-${CLUSTER_NAME}" 2>/dev/null || true
     # Docker Desktop resets inotify limits on every VM restart (i.e. after every
@@ -703,6 +741,13 @@ _start_backstage() {
     write_backstage_ai_overlay false
   fi
 
+  log "Starting PostgreSQL and applying the configured password without deleting its volume..."
+  ${COMPOSE_CMD} up -d postgres
+  for _i in {1..30}; do
+    if ${COMPOSE_CMD} exec -T postgres pg_isready -U backstage >/dev/null 2>&1; then break; fi
+    sleep 2
+  done
+  ${COMPOSE_CMD} exec -T postgres psql -U backstage -d backstage -c "ALTER USER backstage WITH PASSWORD '${POSTGRES_PASSWORD}';"
   log "Building and starting Backstage Docker Compose..."
   ${COMPOSE_CMD} build backstage
   ${COMPOSE_CMD} up -d
@@ -763,7 +808,7 @@ _start_backstage() {
   echo "  Backstage:      http://backstage.idp.local   (or http://localhost:3000)"
   echo "  hello-service:  http://hello-service.idp.local"
   echo "  ArgoCD:         http://argocd.idp.local"
-  echo "  Grafana:        http://grafana.idp.local      (admin / admin)"
+  echo "  Grafana:        http://grafana.idp.local      (admin / password stored in local/backstage/.env)"
   echo "  Prometheus:     http://prometheus.idp.local"
   echo "  AlertManager:   http://alertmanager.idp.local"
   echo "  Pushgateway:    http://pushgateway.idp.local"
@@ -1102,6 +1147,7 @@ apply_backstage_k8s_objects
 
 # ── Step 4d: Backstage K8s credentials ───────────────────────────────────────
 log "Step 4d: Extracting K8s credentials for Backstage plugin..."
+[[ -f "${ROOT_DIR}/local/backstage/.env" ]] || cp "${ROOT_DIR}/local/backstage/.env.example" "${ROOT_DIR}/local/backstage/.env"
 "${ROOT_DIR}/scripts/get-k8s-credentials.sh"
 log "  K8s credentials written to local/backstage/.env"
 
@@ -1115,6 +1161,22 @@ log "  K8s credentials written to local/backstage/.env"
 #
 # Only fills a missing or empty value. An existing secret is never overwritten:
 # rotating it silently would log every signed-in user out.
+if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
+  for _key in POSTGRES_PASSWORD GRAFANA_ADMIN_PASSWORD AUTH_SESSION_SECRET CATALOG_EXPORTER_TOKEN; do
+    _line="$(grep -E "^${_key}=" "${ROOT_DIR}/local/backstage/.env" || true)"
+    _value="${_line#*=}"
+    if [[ -z "$_value" ]]; then
+      _value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
+      if [[ -n "$_line" ]]; then
+        sed -i.bak "s|^${_key}=.*|${_key}=${_value}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+      else
+        printf '%s=%s\n' "$_key" "$_value" >> "${ROOT_DIR}/local/backstage/.env"
+      fi
+      log "Generated ${_key} in local/backstage/.env (value hidden)."
+    fi
+  done
+fi
+
 if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
   _bas_line="$(grep -E '^BACKSTAGE_AUTH_SECRET=' "${ROOT_DIR}/local/backstage/.env" || true)"
   _bas_val="${_bas_line#BACKSTAGE_AUTH_SECRET=}"
@@ -1150,15 +1212,25 @@ if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
   fi
 fi
 
-# Mirror GITHUB_ORG into local/backstage/.env so docker compose picks it up
-# without needing --env-file local/.env on every restart command.
-if [[ -n "${GITHUB_ORG:-}" && -f "${ROOT_DIR}/local/backstage/.env" ]]; then
-  if grep -q "^GITHUB_ORG=" "${ROOT_DIR}/local/backstage/.env"; then
-    sed -i.bak "s|^GITHUB_ORG=.*|GITHUB_ORG=${GITHUB_ORG}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+# Mirror the personal repository owner and PAT into Backstage's Compose env file.
+# setup.sh still reads the legacy GITHUB_ORG personalization field; its value is
+# a GitHub account owner (personal account here), never an Organization API target.
+if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
+  _github_owner="${GITHUB_ORG:-Goutam-0810}"
+  if grep -q '^GITHUB_OWNER=' "${ROOT_DIR}/local/backstage/.env"; then
+    sed -i.bak "s|^GITHUB_OWNER=.*|GITHUB_OWNER=${_github_owner}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
   else
-    echo "GITHUB_ORG=${GITHUB_ORG}" >> "${ROOT_DIR}/local/backstage/.env"
+    echo "GITHUB_OWNER=${_github_owner}" >> "${ROOT_DIR}/local/backstage/.env"
   fi
-  log "  Mirrored GITHUB_ORG=${GITHUB_ORG} to local/backstage/.env"
+  _shared_token="$(grep -E '^GITHUB_TOKEN=' "${ROOT_DIR}/local/.env" 2>/dev/null | cut -d= -f2- | tr -d '"' || true)"
+  if [[ -n "$_shared_token" ]]; then
+    if grep -q '^GITHUB_TOKEN=' "${ROOT_DIR}/local/backstage/.env"; then
+      sed -i.bak "s|^GITHUB_TOKEN=.*|GITHUB_TOKEN=${_shared_token}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+    else
+      echo "GITHUB_TOKEN=${_shared_token}" >> "${ROOT_DIR}/local/backstage/.env"
+    fi
+  fi
+  log "Mirrored GitHub owner and configured token into local/backstage/.env (token hidden)."
 fi
 
 # ── Step 4b: metrics-server ───────────────────────────────────────────────────
@@ -1214,6 +1286,16 @@ if ! $SKIP_OBS; then
   kubectl apply -f "$(dirname "$0")/../kubernetes/monitoring/grafana-finops-dashboard-configmap.yaml"
   kubectl apply -f "$(dirname "$0")/../kubernetes/monitoring/grafana-sre-dashboard-configmap.yaml"
 
+  # Grafana's admin password is never committed. The chart reads this Secret
+  # on startup; the bootstrap script also rotates an existing admin password
+  # through Grafana's API below without deleting its persistent database.
+  _grafana_admin_password="$(grep -E '^GRAFANA_ADMIN_PASSWORD=' "${ROOT_DIR}/local/backstage/.env" | cut -d= -f2-)"
+  [[ -n "$_grafana_admin_password" ]] || { warn "GRAFANA_ADMIN_PASSWORD is empty; run --start-backstage to generate local secrets."; exit 1; }
+  kubectl create secret generic grafana-admin-credentials \
+    --from-literal=admin-user=admin \
+    --from-literal=admin-password="$_grafana_admin_password" \
+    -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+
   helm_upgrade_cached prometheus monitoring prometheus-community/kube-prometheus-stack \
     --namespace monitoring \
     --values "$(dirname "$0")/../local/observability/prometheus-stack-values.yaml" \
@@ -1252,7 +1334,30 @@ if ! $SKIP_OBS; then
   # network namespace and do have busybox wget, so exec into that one instead.
   # Observed 2026-09-11 against grafana/grafana:13.2.1-distroless.
   _GRAFANA_EXEC=(kubectl exec -n monitoring deploy/prometheus-grafana -c grafana-sc-dashboard --)
-  _GRAFANA_AUTH="Authorization: Basic $(printf 'admin:admin' | base64)"
+  _grafana_port_forward_pid=""
+  kubectl port-forward -n monitoring svc/prometheus-grafana 3000:80 >/tmp/idp-grafana-port-forward.log 2>&1 &
+  _grafana_port_forward_pid=$!
+  for _i in {1..20}; do
+    curl -fsS http://localhost:3000/api/health >/dev/null 2>&1 && break
+    sleep 2
+  done
+  _grafana_auth_code="$(curl -sS -o /dev/null -w '%{http_code}' -u "admin:${_grafana_admin_password}" http://localhost:3000/api/user || true)"
+  if [[ "$_grafana_auth_code" != "200" ]]; then
+    _old_auth_code="$(curl -sS -o /dev/null -w '%{http_code}' -u admin:admin http://localhost:3000/api/user || true)"
+    if [[ "$_old_auth_code" == "200" ]]; then
+      _grafana_password_payload="$(printf '{"oldPassword":"admin","newPassword":"%s","confirmNew":"%s"}' "$_grafana_admin_password" "$_grafana_admin_password")"
+      _rotate_code="$(curl -sS -o /dev/null -w '%{http_code}' -X PUT -u admin:admin \
+        -H 'Content-Type: application/json' \
+        --data-binary "$_grafana_password_payload" \
+        http://localhost:3000/api/user/password || true)"
+      [[ "$_rotate_code" == "200" ]] || warn "Grafana password rotation API returned HTTP ${_rotate_code}."
+    else
+      warn "Existing Grafana credentials differ from the known previous local default; no destructive reset was attempted."
+    fi
+  fi
+  kill "$_grafana_port_forward_pid" 2>/dev/null || true
+  wait "$_grafana_port_forward_pid" 2>/dev/null || true
+  _GRAFANA_AUTH="Authorization: Basic $(printf 'admin:%s' "$_grafana_admin_password" | base64)"
 
   log "  Waiting for Grafana API to be ready..."
   for _i in {1..24}; do
@@ -1787,9 +1892,8 @@ fi
 # Parse the token out of the config rather than hardcoding it, so the two
 # cannot drift; fall back to the shipped default if the parse ever fails.
 if ! $SKIP_OBS; then
-  _bs_catalog_token=$(awk '/externalAccess:/{f=1} f && /token:/{sub(/.*token:[[:space:]]*/,""); gsub(/"/,""); print; exit}' \
-    "${ROOT_DIR}/backstage/app-config.local.yaml" 2>/dev/null || true)
-  [[ -n "${_bs_catalog_token:-}" ]] || _bs_catalog_token="local-catalog-exporter-token"
+  _bs_catalog_token=$(grep -E '^CATALOG_EXPORTER_TOKEN=' "${ROOT_DIR}/local/backstage/.env" | cut -d= -f2- || true)
+  [[ -n "${_bs_catalog_token:-}" ]] || { warn "CATALOG_EXPORTER_TOKEN missing from local/backstage/.env"; exit 1; }
   kubectl create secret generic backstage-catalog-exporter-token \
     --from-literal=token="${_bs_catalog_token}" \
     -n monitoring --dry-run=client -o yaml | kubectl apply -f - >/dev/null

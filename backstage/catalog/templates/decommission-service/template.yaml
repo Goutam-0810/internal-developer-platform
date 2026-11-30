@@ -74,7 +74,7 @@ spec:
         entityRef: ${{ parameters.entityRef }}
         action: ${{ parameters.action }}
         confirmationText: ${{ parameters.confirmationText }}
-        platformRepo: moatazeldebsy/backstage-platform-template
+        platformRepo: Goutam-0810/backstage-platform-template
 
     # The idp-services ApplicationSet deploys every services/<name>/ directory
     # in the platform repo, independently of the service's own GitHub repo or
@@ -86,7 +86,7 @@ spec:
       if: ${{ steps.decommission.output.gitopsFiles.length > 0 }}
       action: publish:github:pull-request
       input:
-        repoUrl: github.com?repo=backstage-platform-template&owner=moatazeldebsy
+        repoUrl: github.com?repo=backstage-platform-template&owner=Goutam-0810
         title: "chore: decommission ${{ parameters.confirmationText }}"
         branchName: chore/decommission-${{ parameters.confirmationText }}
         description: |

@@ -83,8 +83,8 @@ spec:
                     allowedHosts:
                       - github.com
                     allowedOwners:
-                      - platform-demo-idp
-                      - moatazeldebsy
+                      - Goutam-0810
+                      - Goutam-0810
               required:
                 - repoUrl
             - properties:
@@ -99,7 +99,7 @@ spec:
                     allowedHosts:
                       - github.com
                     allowedOwners:
-                      - moatazeldebsy
+                      - Goutam-0810
               required:
                 - targetRepoUrl
 
@@ -125,7 +125,7 @@ spec:
           title: Pact Broker URL
           type: string
           description: URL of your PactFlow broker (leave blank to skip publishing)
-          default: 'https://moatazeldebsy.pactflow.io'
+          default: ''
         contractMcpServerUrl:
           title: Contract MCP Server URL
           type: string

@@ -129,8 +129,8 @@ spec:
             allowedHosts:
               - github.com
             allowedOwners:
-              - platform-demo-idp
-              - moatazeldebsy
+              - Goutam-0810
+              - Goutam-0810
 
     # The AWS-only inputs live under `dependencies` so they are not rendered at
 
@@ -353,7 +353,7 @@ spec:
       if: ${{ parameters.enableWebDeploy }}
       action: publish:github:pull-request
       input:
-        repoUrl: github.com?repo=backstage-platform-template&owner=moatazeldebsy
+        repoUrl: github.com?repo=backstage-platform-template&owner=Goutam-0810
         title: "feat: onboard ${{ parameters.name }} Flutter Web to GitOps"
         branchName: feat/onboard-${{ parameters.name }}-web
         description: |

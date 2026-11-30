@@ -11,7 +11,7 @@ docker info > /dev/null && echo "Docker OK"                       # Docker runni
 kind get clusters                                                 # cluster exists?
 kubectl get pods -A --no-headers | grep -vE "Running|Completed"   # unhealthy pods
 docker ps --filter "name=backstage" --format "{{.Names}} {{.Status}}"
-grep -r "moatazeldebsy" backstage/catalog/ local/argocd/ && echo "PLACEHOLDERS NOT REPLACED"
+grep -r "YOUR_GITHUB_ORG" backstage/catalog/ local/argocd/ && echo "PLACEHOLDERS NOT REPLACED"
 ```
 
 ---
@@ -21,7 +21,7 @@ grep -r "moatazeldebsy" backstage/catalog/ local/argocd/ && echo "PLACEHOLDERS N
 | Symptom | Fix |
 |---|---|
 | ArgoCD shows no applications | `local/argocd/app-of-apps-local.yaml` still has the placeholder. Run `./scripts/setup.sh`, then `kubectl rollout restart deployment/argocd-application-controller -n argocd` |
-| Catalog still shows `moatazeldebsy` URLs | Re-run `./scripts/setup.sh` (idempotent) |
+| Catalog still shows upstream repository-owner URLs | Re-run `./scripts/setup.sh` (idempotent) |
 | AWS `idp-services` ApplicationSet creates nothing | Same cause in `aws/argocd/app-of-apps.yaml`: run `setup.sh`, commit, let ArgoCD sync |
 
 ---
@@ -192,4 +192,4 @@ The file must be on `main` and readable through the GitHub integration. Check
 ## Still stuck?
 
 Check the [runbooks](runbooks/index.md), then
-[open an issue](https://github.com/moatazeldebsy/backstage-platform-template/issues).
+[open an issue](https://github.com/Goutam-0810/internal-developer-platform/issues).

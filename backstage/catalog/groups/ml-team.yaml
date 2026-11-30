@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: ml-team
+  title: Machine Learning Team
+  description: Machine learning and model-serving services
+  annotations:
+    idp.io/cost-budget-monthly-usd: "1500"
+    idp.io/cost-namespace: "ml-platform,services-dev"
+spec:
+  type: team
+  profile:
+    displayName: Machine Learning Team
+  children: []
+  members: []

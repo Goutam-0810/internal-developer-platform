@@ -1,0 +1,16 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-team
+  title: Platform Team
+  description: Administrators and maintainers of the Internal Developer Platform
+  annotations:
+    idp.io/cost-budget-monthly-usd: "2000"
+    idp.io/cost-namespace: "services,services-dev,monitoring,argocd,kagent"
+spec:
+  type: team
+  profile:
+    displayName: Platform Team
+  children: []
+  members:
+    - user:default/goutam

@@ -85,7 +85,7 @@ spec:
           ui:field: RepoUrlPicker
           ui:options:
             allowedHosts: [github.com]
-            allowedOwners: [moatazeldebsy]
+            allowedOwners: [Goutam-0810]
             allowedRepos: [backstage-platform-template]
 
   steps:
@@ -146,7 +146,7 @@ spec:
           `services/${{ parameters.ownerService }}/claims/catalog-info-${{ parameters.instanceName }}.yaml`
           (`dependencyOf: component:${{ parameters.ownerService }}`). After merging,
           register it via **Backstage → Catalog → Register existing component**, using:
-          `https://github.com/moatazeldebsy/backstage-platform-template/blob/main/services/${{ parameters.ownerService }}/claims/catalog-info-${{ parameters.instanceName }}.yaml`
+          `https://github.com/Goutam-0810/backstage-platform-template/blob/main/services/${{ parameters.ownerService }}/claims/catalog-info-${{ parameters.instanceName }}.yaml`
         targetBranchName: main
 
   output:

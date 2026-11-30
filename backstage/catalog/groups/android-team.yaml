@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: android-team
+  title: Android Team
+  description: Android application development
+  annotations:
+    idp.io/cost-budget-monthly-usd: "300"
+    idp.io/cost-namespace: "services-dev,services"
+spec:
+  type: team
+  profile:
+    displayName: Android Team
+  children: []
+  members: []

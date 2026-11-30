@@ -1,15 +1,13 @@
 <div align="center">
 
-# 🚀 Backstage Platform Template
+# 🚀 Internal Developer Platform
 
 ### A production-ready Internal Developer Platform — in a single `git clone`
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![CI](https://github.com/moatazeldebsy/backstage-platform-template/actions/workflows/ci.yml/badge.svg)](https://github.com/moatazeldebsy/backstage-platform-template/actions/workflows/ci.yml)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=moatazeldebsy_backstage-platform-template&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=moatazeldebsy_backstage-platform-template)
-[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://moatazeldebsy.github.io/backstage-platform-template/)
-[![Live demo](https://img.shields.io/badge/live%20demo-try%20it-36baa2)](https://moatazeldebsy.github.io/backstage-platform-template/demo/)
-[![Roadmap](https://img.shields.io/badge/roadmap-GitHub%20Project-8250df)](https://github.com/users/moatazeldebsy/projects/5)
+[![CI](https://github.com/Goutam-0810/internal-developer-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Goutam-0810/internal-developer-platform/actions/workflows/ci.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Goutam-0810_internal-developer-platform&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Goutam-0810_internal-developer-platform)
+[![Docs](https://img.shields.io/badge/docs-repository-blue)](docs/)
 
 A Backstage developer portal, golden-path Helm chart, 59 scaffold templates, an AI/ML platform and full observability — wired to both a local Kind cluster and AWS EKS. Runs locally in ~15 minutes.
 
@@ -22,10 +20,6 @@ A Backstage developer portal, golden-path Helm chart, 59 scaffold templates, an 
 </video>
 
 **▶ [Watch the 75-second teaser](https://github.com/user-attachments/assets/1f62cfc3-f645-4960-b0f7-9725324c9a13)** · **[Screenshots](docs/screenshots.md)**
-
-<a href="https://moatazeldebsy.github.io/backstage-platform-template/demo/"><img src="docs/assets/live-demo.png" alt="Try the platform, no cluster needed: a clickable Backstage demo" width="600"></a>
-
-**[Try the live demo →](https://moatazeldebsy.github.io/backstage-platform-template/demo/)** No cluster needed.
 
 </div>
 
@@ -53,10 +47,10 @@ Give Docker **13 GB** for the core platform, or **16 GB** for everything includi
 
 ### Install
 
-Click **"Use this template"** on GitHub, then:
+Clone this repository, then:
 
 ```bash
-git clone https://github.com/<you>/<your-repo>.git && cd <your-repo>
+git clone https://github.com/Goutam-0810/internal-developer-platform.git && cd internal-developer-platform
 ./scripts/setup.sh
 ```
 
@@ -69,7 +63,7 @@ Day-2 operations (recreate, `--destroy`, `--start-backstage`, …) use the boots
 | Service | URL |
 |---|---|
 | Backstage | http://backstage.idp.local |
-| Grafana | http://grafana.idp.local (`admin` / `admin`) |
+| Grafana | http://grafana.idp.local (`admin` / password in `local/backstage/.env`) |
 | ArgoCD | http://argocd.idp.local |
 | Prometheus | http://prometheus.idp.local |
 
@@ -101,9 +95,8 @@ All URLs and credentials: [Local Setup → Access services](docs/local-setup.md#
 | [AI Assistant](docs/ai-assistant.md) | KAgent, MCP servers, AI Gateway, Langfuse |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Common local and AWS issues |
 | [Design decisions](docs/design/) | ADRs |
-| [Roadmap](https://github.com/users/moatazeldebsy/projects/5) | GitHub Project board |
 
-Full docs site: [moatazeldebsy.github.io/backstage-platform-template](https://moatazeldebsy.github.io/backstage-platform-template/).
+Documentation is maintained in the [`docs/`](docs/) directory.
 
 ## Contributing
 
@@ -132,6 +125,6 @@ Working with [Claude Code](https://claude.com/claude-code)? The repo ships skill
 
 <div align="center">
 
-[![Use this template](https://img.shields.io/badge/Use%20this%20template-2ea44f?style=for-the-badge&logo=github)](https://github.com/moatazeldebsy/backstage-platform-template/generate)
+[View repository](https://github.com/Goutam-0810/internal-developer-platform)
 
 </div>

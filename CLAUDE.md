@@ -67,7 +67,7 @@ Use the same path key in local and AWS (e.g. `/prometheus`, not `/prometheus/api
 - If a new template writes into the platform repo outside `services/`, extend `_cleanup_scaffolded_services` to scan that directory too.
 
 ### Local quirks
-- Catalog files are bind-mounted from `backstage/catalog/`. At container start, `moatazeldebsy` placeholders are replaced with `$GITHUB_ORG`.
+- Catalog files are bind-mounted from `backstage/catalog/`. At container start, repository-owner placeholders are personalized to the GitHub account in `GITHUB_ORG` (a legacy variable name; it stores the owner login, not an Organization).
 - `K8S_*`, `ARGOCD_AUTH_TOKEN` and `GRAFANA_TOKEN` in `local/backstage/.env` are written by the bootstrap scripts. Don't set them by hand.
 - After a Docker Desktop restart, run `./scripts/recover-docker-restart.sh`.
 - Rancher Desktop needs Traefik off, dockerd as the engine, and `KUBERNETES_PROVIDER=rancher-desktop` in `local/.env`.

@@ -112,5 +112,5 @@ All scaffolded suites land in `test-suites/<name>/`, get a `catalog-info.yaml`, 
 ## Links
 
 - [QA Metrics Dashboard](http://grafana.idp.local/d/qa-metrics/qa-metrics)
-- [Playwright E2E Reports](https://github.com/moatazeldebsy/backstage-platform-template/actions)
+- [Playwright E2E Reports](https://github.com/Goutam-0810/internal-developer-platform/actions)
 - [Datadog Synthetics](https://app.datadoghq.eu/synthetics)

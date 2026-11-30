@@ -27,7 +27,7 @@ backend:
       host: ei-postgres
       port: 5432
       user: backstage
-      password: backstage
+      password: ${POSTGRES_PASSWORD}
       database: backstage
   # The harness curls the API directly, without a browser session. Guest sign-in
   # still mints a real token (see below) — this only relaxes the default policy

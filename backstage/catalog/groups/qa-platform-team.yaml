@@ -1,0 +1,15 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: qa-platform-team
+  title: QA Platform Team
+  description: Quality engineering and test platform ownership
+  annotations:
+    idp.io/cost-budget-monthly-usd: "200"
+    idp.io/cost-namespace: "services-dev"
+spec:
+  type: team
+  profile:
+    displayName: QA Platform Team
+  children: []
+  members: []

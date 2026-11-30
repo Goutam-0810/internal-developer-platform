@@ -38,7 +38,7 @@ One-click setup for self-describing, self-testing APIs on the IDP. Run this temp
 | `contractMcpServerUrl` | No | IDP contract registry URL | `http://contract-mcp-server.idp.local` |
 | `scaffoldConsumerTests` | No | Also scaffold a consumer test project | `true` / `false` |
 | `enableBreakingChangeGate` | No | Wire ArgoCD PreSync hook to block breaking changes | `false` (default) |
-| `repoUrl` | Yes | GitHub repo for the provider service | `github.com?repo=payments-api&owner=moatazeldebsy` |
+| `repoUrl` | Yes | GitHub repo for the provider service | `github.com?repo=payments-api&owner=Goutam-0810` |
 
 ---
 

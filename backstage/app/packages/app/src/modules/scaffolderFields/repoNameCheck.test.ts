@@ -2,27 +2,27 @@ import { newRepoNameError, repoFromValue } from './repoNameCheck';
 
 describe('repoFromValue', () => {
   it('reads owner and repo from a RepoUrlPicker value', () => {
-    expect(repoFromValue('github.com?owner=moatazeldebsy&repo=flutter-demo')).toEqual({
-      owner: 'moatazeldebsy',
+    expect(repoFromValue('github.com?owner=Goutam-0810&repo=flutter-demo')).toEqual({
+      owner: 'Goutam-0810',
       repo: 'flutter-demo',
     });
   });
 
   it('returns null while the value is incomplete', () => {
-    expect(repoFromValue('github.com?owner=moatazeldebsy')).toBeNull();
+    expect(repoFromValue('github.com?owner=Goutam-0810')).toBeNull();
     expect(repoFromValue('github.com')).toBeNull();
     expect(repoFromValue(undefined)).toBeNull();
   });
 });
 
 describe('newRepoNameError', () => {
-  const taken = 'github.com?owner=moatazeldebsy&repo=flutter-demo';
+  const taken = 'github.com?owner=Goutam-0810&repo=flutter-demo';
 
   // The reason this field exists: flutter-app failed at publish:github with
   // "name already exists on this account" after the form and earlier steps.
   it('blocks a name that already exists, naming the repository', async () => {
     const error = await newRepoNameError(taken, async () => 'exists');
-    expect(error).toMatch(/^moatazeldebsy\/flutter-demo already exists on GitHub/);
+    expect(error).toMatch(/^Goutam-0810\/flutter-demo already exists on GitHub/);
   });
 
   it('allows a name that is free', async () => {

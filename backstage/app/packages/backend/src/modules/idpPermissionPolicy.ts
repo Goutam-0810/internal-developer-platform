@@ -30,7 +30,7 @@ export const GUEST_BLOCKED_PERMISSIONS = new Set([
 
 /**
  * Members of this group may do anything. Same group idp:decommission-service
- * checks; it is synced from the GitHub org's platform-team team (ADR-0004).
+ * checks; it is maintained as a checked-in Backstage Group entity.
  */
 export const PLATFORM_ADMIN_GROUP = 'group:default/platform-team';
 
@@ -49,8 +49,7 @@ export const ADMIN_ONLY_PERMISSIONS = new Set(['catalog.location.delete']);
 
 /**
  * Who may open Claude Metrics (per-user Claude Code activity and cost for the whole
- * org). Synced from the GitHub org's engineering-managers team, like platform-team
- * (ADR-0004). Platform admins also get it through the admin rule.
+ * org). Maintained as a checked-in Backstage Group entity, like platform-team. Platform admins also get it through the admin rule.
  */
 export const CLAUDE_METRICS_GROUPS = ['group:default/engineering-managers'];
 

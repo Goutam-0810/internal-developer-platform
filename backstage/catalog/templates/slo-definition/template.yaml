@@ -92,7 +92,7 @@ spec:
           title: Runbook URL
           type: string
           description: URL to the operational runbook for this service
-          default: "https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/runbooks/deployment-rollback.md"
+          default: "https://github.com/Goutam-0810/backstage-platform-template/blob/main/docs/runbooks/deployment-rollback.md"
         pagerdutyServiceId:
           title: PagerDuty service ID (optional)
           type: string
@@ -120,7 +120,7 @@ spec:
       name: Open pull request to platform repo
       action: publish:github:pull-request
       input:
-        repoUrl: github.com?repo=backstage-platform-template&owner=moatazeldebsy
+        repoUrl: github.com?repo=backstage-platform-template&owner=Goutam-0810
         branchName: slo/${{ parameters.serviceName }}
         title: "feat(slo): add SLO definitions for ${{ parameters.serviceName }}"
         description: |
@@ -155,4 +155,4 @@ spec:
       - title: Pull Request
         url: ${{ steps.pr.output.remoteUrl }}
       - title: SLO Documentation
-        url: "https://github.com/moatazeldebsy/backstage-platform-template/blob/main/docs/shift-left.md"
+        url: "https://github.com/Goutam-0810/backstage-platform-template/blob/main/docs/shift-left.md"
