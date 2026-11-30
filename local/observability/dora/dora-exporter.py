@@ -8,7 +8,7 @@ Runs as a Kubernetes CronJob every 15 minutes.
 
 Environment variables:
   GITHUB_TOKEN      — GitHub PAT with repo + actions:read scope
-  GITHUB_ORG        — GitHub organisation (e.g. moatazeldebsy)
+  GITHUB_OWNER        — personal GitHub account (e.g. Goutam-0810)
   PUSHGATEWAY_URL   — Prometheus Pushgateway endpoint (default: http://prometheus-pushgateway.monitoring.svc.cluster.local:9091)
   LOOKBACK_HOURS    — how far back to query (default: 24)
 """
@@ -24,7 +24,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger(__name__)
 
 GITHUB_TOKEN       = os.environ["GITHUB_TOKEN"]
-GITHUB_ORG         = os.environ.get("GITHUB_ORG", "moatazeldebsy")
+GITHUB_OWNER         = os.environ.get("GITHUB_OWNER", "Goutam-0810")
 BACKSTAGE_URL      = os.environ.get("BACKSTAGE_URL", "")
 BACKSTAGE_TOKEN    = os.environ.get("BACKSTAGE_TOKEN", "")
 # When true, only report services that exist in the Backstage catalog. Without
@@ -102,24 +102,21 @@ def get_service_repos() -> list[str]:
         log.info("Filtering repos by GitHub topic '%s'", REPO_FILTER_TOPIC)
         results = gh_get(
             "https://api.github.com/search/repositories",
-            {"q": f"user:{GITHUB_ORG} topic:{REPO_FILTER_TOPIC}", "per_page": 100},
+            {"q": f"user:{GITHUB_OWNER} topic:{REPO_FILTER_TOPIC}", "per_page": 100},
         )
         repos = [r["name"] for r in results]
         log.info("Found %d repos with topic '%s': %s", len(repos), REPO_FILTER_TOPIC, repos)
         return repos
 
     # Fallback: repos with build-and-deploy.yml (IDP deploy workflow)
-    org_url  = f"https://api.github.com/orgs/{GITHUB_ORG}/repos"
-    user_url = "https://api.github.com/user/repos"
-    probe = requests.get(org_url, headers=GH_HEADERS, params={"per_page": 1}, timeout=10)
-    list_url = org_url if probe.status_code == 200 else user_url
-    log.info("Falling back to workflow-file check via %s", list_url)
-    all_repos = gh_get(list_url, {"per_page": 100, "type": "all"})
+    user_url = f"https://api.github.com/users/{GITHUB_OWNER}/repos"
+    log.info("Falling back to workflow-file check via personal-account endpoint %s", user_url)
+    all_repos = gh_get(user_url, {"per_page": 100, "type": "owner", "sort": "updated"})
     service_repos = []
     for repo in all_repos:
         name = repo["name"]
         check = requests.get(
-            f"https://api.github.com/repos/{GITHUB_ORG}/{name}/contents/.github/workflows/build-and-deploy.yml",
+            f"https://api.github.com/repos/{GITHUB_OWNER}/{name}/contents/.github/workflows/build-and-deploy.yml",
             headers=GH_HEADERS, timeout=10,
         )
         if check.status_code == 200:
@@ -131,7 +128,7 @@ def get_service_repos() -> list[str]:
 def get_workflow_runs(repo: str, since: datetime) -> list:
     since_str = since.strftime("%Y-%m-%dT%H:%M:%SZ")
     return gh_get(
-        f"https://api.github.com/repos/{GITHUB_ORG}/{repo}/actions/runs",
+        f"https://api.github.com/repos/{GITHUB_OWNER}/{repo}/actions/runs",
         {"per_page": 100, "created": f">={since_str}"}
     )
 
@@ -170,7 +167,7 @@ def get_recent_pull_requests(repo: str) -> list:
     is the trade the rate limit demands.
     """
     return gh_get(
-        f"https://api.github.com/repos/{GITHUB_ORG}/{repo}/pulls",
+        f"https://api.github.com/repos/{GITHUB_OWNER}/{repo}/pulls",
         {"state": "closed", "sort": "updated", "direction": "desc", "per_page": 100},
         max_pages=1,
     )
@@ -468,7 +465,7 @@ def get_catalog_services() -> set:
 
 def main():
     since = datetime.now(timezone.utc) - timedelta(hours=LOOKBACK_HOURS)
-    log.info("Collecting DORA metrics since %s for org %s", since.isoformat(), GITHUB_ORG)
+    log.info("Collecting DORA metrics since %s for GitHub owner %s", since.isoformat(), GITHUB_OWNER)
     log.info("Pushing to Pushgateway at %s", PUSHGATEWAY_URL)
 
     repos = get_service_repos()
