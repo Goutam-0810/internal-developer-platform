@@ -34,9 +34,6 @@ spec:
     - ./groups/qa-platform-team.yaml
     - ./groups/engineering-managers.yaml
     # ── Org: Groups, Users, and the platform System ──────────────────────────
-    # catalog-info.yaml is the one that carries the Group and User entities the
-    # dashboard's Teams tile counts.
-    - ./catalog-info.yaml
     - ./qa-catalog.yaml
     - ./mobile-catalog.yaml
 
