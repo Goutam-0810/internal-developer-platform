@@ -665,7 +665,7 @@ _start_backstage() {
     if [[ -z "$value" ]]; then
       value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
       if [[ -n "$line" ]]; then
-        sed -i.bak "s|^${key}=.*|${key}=\${value}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+        sed -i.bak "s|^${key}=.*|${key}=${value}|" "$backstage_env" && rm -f "${backstage_env}.bak"
       else
         printf '%s=%s\n' "$key" "$value" >> "$backstage_env"
       fi
@@ -1147,7 +1147,7 @@ if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
     if [[ -z "$_value" ]]; then
       _value="$(openssl rand -hex 32 2>/dev/null || python3 -c 'import secrets; print(secrets.token_hex(32))')"
       if [[ -n "$_line" ]]; then
-        sed -i.bak "s|^${_key}=.*|${_key}=\${_value}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+        sed -i.bak "s|^${_key}=.*|${_key}=${_value}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
       else
         printf '%s=%s\n' "$_key" "$_value" >> "${ROOT_DIR}/local/backstage/.env"
       fi
