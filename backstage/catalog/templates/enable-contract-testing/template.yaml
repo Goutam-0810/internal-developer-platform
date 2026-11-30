@@ -131,7 +131,7 @@ spec:
           consumerName: ${{ parameters.consumerName }}
           providerName: ${{ parameters.providerName }}
           providerBaseUrl: 'http://localhost:8080'
-          pactBrokerUrl: 'https://moatazeldebsy.pactflow.io'
+          pactBrokerUrl: ''
           contractMcpServerUrl: ''
           githubOrg: ${{ (parameters.repoUrl | parseRepoUrl).owner }}
           repoName: ${{ (parameters.repoUrl | parseRepoUrl).repo }}
