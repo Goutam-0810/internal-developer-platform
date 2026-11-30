@@ -34,7 +34,7 @@ services:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: backstage
-      POSTGRES_PASSWORD: backstage
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set a generated password in local/backstage/.env}
       # Set these in a .env file (not committed)
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       AUTH_GITHUB_CLIENT_ID: ${AUTH_GITHUB_CLIENT_ID:-}
