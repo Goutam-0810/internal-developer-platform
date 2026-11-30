@@ -33,7 +33,7 @@ export function createCatalogGroupIndexAction() {
       const contents = await readFile(indexPath, 'utf8');
       const target = `    - ./groups/${teamName}.yaml`;
 
-      if (contents.split(/\r?\n/).includes(target.trimStart())) {
+      if (contents.split(/\r?\n/).includes(target)) {
         ctx.logger.info(`Group ${teamName} is already registered in all-entities.yaml.`);
         return;
       }
