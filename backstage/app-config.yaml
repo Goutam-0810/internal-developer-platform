@@ -168,9 +168,7 @@ catalog:
       target: /catalog/mobile-catalog.yaml
       rules:
         - allow: [Component]
-    # QA platform component and QA Resource entities. qa-team / qa-engineer
-    # used to be hand-written here too — now synced from the GitHub Org
-    # (catalog.providers.githubOrg) instead, see ADR-0004.
+    # QA platform component and QA Resource entities; team Groups are checked in separately.
     - type: file
       target: /catalog/qa-catalog.yaml
       rules:
