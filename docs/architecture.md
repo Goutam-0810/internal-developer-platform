@@ -12,7 +12,7 @@ Recorded as ADRs under `docs/design/`, so the reasoning survives the decision:
   GitHub issues as the source of truth, one severity vocabulary, deterministic postmortems.
 - [ADR-0004: Identity and access](design/adr-0004-identity-and-access.md) —
   the historical organization-based identity design. It is superseded for this deployment by
-  [ADR-0005: Personal GitHub account integration](design/adr-0005-personal-github-account.md),
+  [ADR-0010: Personal GitHub account integration](design/adr-0010-personal-github-account.md),
   which uses reviewed catalog User/Group YAML and GitHub user-ID authentication.
 - [ADR-0005: Personal GitHub account integration](design/adr-0005-personal-github-account.md) — reviewed catalog identity, personal-account authentication, and non-organization team provisioning.
 - [ADR-0005: LLM serving and agent frameworks](design/adr-0005-llm-serving-and-agent-frameworks.md) —
