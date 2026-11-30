@@ -80,7 +80,7 @@ backend:
     externalAccess:
       - type: static
         options:
-          token: "local-catalog-exporter-token"
+          token: ${CATALOG_EXPORTER_TOKEN}
           subject: catalog-exporter
   reading:
     allow:
@@ -90,13 +90,9 @@ backend:
 # Auth — enable guest provider so the UI works without GitHub OAuth credentials.
 auth:
   environment: development
-  # Required by the github provider's sessionDuration below. Unlike AWS
-  # (app-config.aws.yaml sets this from ${AUTH_SESSION_SECRET} in Secrets
-  # Manager) there is no secret store locally, so this falls back to a fixed
-  # development value. It only ever signs cookies on a localhost-only Backstage.
-  # Set AUTH_SESSION_SECRET in local/backstage/.env to override.
+  # Generated once by scripts/bootstrap-local.sh and stored in local/backstage/.env.
   session:
-    secret: ${AUTH_SESSION_SECRET:-local-development-session-secret-not-a-credential}
+    secret: ${AUTH_SESSION_SECRET:?set by scripts/bootstrap-local.sh}
   providers:
     guest:
       # NODE_ENV is not set to "development" in the Docker container, so the guest
