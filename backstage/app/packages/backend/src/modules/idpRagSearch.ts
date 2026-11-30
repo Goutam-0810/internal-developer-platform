@@ -63,7 +63,10 @@ export const ragSearchPlugin = createBackendPlugin({
         auth: coreServices.auth,
       },
       async init({ httpRouter, config, database, logger, scheduler, discovery, auth }) {
-        const apiKey = config.getOptionalString('ragSearch.voyageApiKey') ?? '';
+        // The key is optional for local startup. Read it from the process
+        // environment so an unset/empty value never becomes a required config
+        // entry (which caused the entire backend to fail validation).
+        const apiKey = config.getOptionalString('ragSearch.voyageApiKey') ?? process.env.VOYAGE_API_KEY ?? '';
         const intervalMinutes = config.getOptionalNumber('ragSearch.indexIntervalMinutes') ?? 30;
         const externalSources: { url: string; title: string }[] =
           (config.getOptional('ragSearch.externalSources') as any[]) ?? [];
