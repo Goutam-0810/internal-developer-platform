@@ -125,7 +125,7 @@ spec:
           title: Pact Broker URL
           type: string
           description: URL of your PactFlow broker (leave blank to skip publishing)
-          default: 'https://moatazeldebsy.pactflow.io'
+          default: ''
         contractMcpServerUrl:
           title: Contract MCP Server URL
           type: string
