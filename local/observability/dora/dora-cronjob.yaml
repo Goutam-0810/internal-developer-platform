@@ -80,8 +80,8 @@ spec:
                     secretKeyRef:
                       name: dora-exporter-secret
                       key: GITHUB_TOKEN
-                - name: GITHUB_ORG
-                  value: "moatazeldebsy"
+                - name: GITHUB_OWNER
+                  value: "Goutam-0810"
                 # Cross-check discovered repos against the Backstage catalog, so
                 # the DORA dashboard only lists services the platform actually
                 # knows about. Set REQUIRE_CATALOG_ENTRY=false to report every
