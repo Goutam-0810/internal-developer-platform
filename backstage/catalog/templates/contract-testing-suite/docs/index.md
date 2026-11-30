@@ -36,7 +36,7 @@ Scaffold a self-describing, self-testing API contract suite. This template gener
 | `consumerName` | Yes | Consumer service name | `checkout-service` |
 | `providerName` | Yes | Provider service name | `payments-api` |
 | `providerBaseUrl` | Yes | Provider base URL for Pact tests | `http://payments-api.services-dev.svc.cluster.local` |
-| `pactBrokerUrl` | No | PactFlow broker URL | `https://moatazeldebsy.pactflow.io` |
+| `pactBrokerUrl` | No | PactFlow broker URL | `your PactFlow workspace URL` |
 | `contractMcpServerUrl` | No | IDP contract registry | `http://contract-mcp-server.idp.local` |
 
 ---
