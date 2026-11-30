@@ -13,4 +13,4 @@ spec:
     displayName: Platform Team
   children: []
   members:
-    - goutam
+    - user:default/goutam
