@@ -674,6 +674,8 @@ _start_backstage() {
   }
   _ensure_local_secret POSTGRES_PASSWORD
   _ensure_local_secret GRAFANA_ADMIN_PASSWORD
+  _ensure_local_secret AUTH_SESSION_SECRET
+  _ensure_local_secret CATALOG_EXPORTER_TOKEN
   _ensure_local_secret BACKSTAGE_AUTH_SECRET
   POSTGRES_PASSWORD="$(grep -E '^POSTGRES_PASSWORD=' "$backstage_env" | cut -d= -f2-)"
   if [[ "$PROVIDER" == "kind" ]]; then
@@ -1142,7 +1144,7 @@ log "  K8s credentials written to local/backstage/.env"
 # Only fills a missing or empty value. An existing secret is never overwritten:
 # rotating it silently would log every signed-in user out.
 if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
-  for _key in POSTGRES_PASSWORD GRAFANA_ADMIN_PASSWORD; do
+  for _key in POSTGRES_PASSWORD GRAFANA_ADMIN_PASSWORD AUTH_SESSION_SECRET CATALOG_EXPORTER_TOKEN; do
     _line="$(grep -E "^${_key}=" "${ROOT_DIR}/local/backstage/.env" || true)"
     _value="${_line#*=}"
     if [[ -z "$_value" ]]; then
@@ -1872,9 +1874,8 @@ fi
 # Parse the token out of the config rather than hardcoding it, so the two
 # cannot drift; fall back to the shipped default if the parse ever fails.
 if ! $SKIP_OBS; then
-  _bs_catalog_token=$(awk '/externalAccess:/{f=1} f && /token:/{sub(/.*token:[[:space:]]*/,""); gsub(/"/,""); print; exit}' \
-    "${ROOT_DIR}/backstage/app-config.local.yaml" 2>/dev/null || true)
-  [[ -n "${_bs_catalog_token:-}" ]] || _bs_catalog_token="local-catalog-exporter-token"
+  _bs_catalog_token=$(grep -E '^CATALOG_EXPORTER_TOKEN=' "${ROOT_DIR}/local/backstage/.env" | cut -d= -f2- || true)
+  [[ -n "${_bs_catalog_token:-}" ]] || { warn "CATALOG_EXPORTER_TOKEN missing from local/backstage/.env"; exit 1; }
   kubectl create secret generic backstage-catalog-exporter-token \
     --from-literal=token="${_bs_catalog_token}" \
     -n monitoring --dry-run=client -o yaml | kubectl apply -f - >/dev/null
