@@ -1191,15 +1191,25 @@ if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
   fi
 fi
 
-# Mirror GITHUB_ORG into local/backstage/.env so docker compose picks it up
-# without needing --env-file local/.env on every restart command.
-if [[ -n "${GITHUB_ORG:-}" && -f "${ROOT_DIR}/local/backstage/.env" ]]; then
-  if grep -q "^GITHUB_ORG=" "${ROOT_DIR}/local/backstage/.env"; then
-    sed -i.bak "s|^GITHUB_ORG=.*|GITHUB_ORG=${GITHUB_ORG}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+# Mirror the personal repository owner and PAT into Backstage's Compose env file.
+# setup.sh still reads the legacy GITHUB_ORG personalization field; its value is
+# a GitHub account owner (personal account here), never an Organization API target.
+if [[ -f "${ROOT_DIR}/local/backstage/.env" ]]; then
+  _github_owner="${GITHUB_ORG:-Goutam-0810}"
+  if grep -q '^GITHUB_OWNER=' "${ROOT_DIR}/local/backstage/.env"; then
+    sed -i.bak "s|^GITHUB_OWNER=.*|GITHUB_OWNER=${_github_owner}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
   else
-    echo "GITHUB_ORG=${GITHUB_ORG}" >> "${ROOT_DIR}/local/backstage/.env"
+    echo "GITHUB_OWNER=${_github_owner}" >> "${ROOT_DIR}/local/backstage/.env"
   fi
-  log "  Mirrored GITHUB_ORG=${GITHUB_ORG} to local/backstage/.env"
+  _shared_token="$(grep -E '^GITHUB_TOKEN=' "${ROOT_DIR}/local/.env" 2>/dev/null | cut -d= -f2- | tr -d '"' || true)"
+  if [[ -n "$_shared_token" ]]; then
+    if grep -q '^GITHUB_TOKEN=' "${ROOT_DIR}/local/backstage/.env"; then
+      sed -i.bak "s|^GITHUB_TOKEN=.*|GITHUB_TOKEN=${_shared_token}|" "${ROOT_DIR}/local/backstage/.env" && rm -f "${ROOT_DIR}/local/backstage/.env.bak"
+    else
+      echo "GITHUB_TOKEN=${_shared_token}" >> "${ROOT_DIR}/local/backstage/.env"
+    fi
+  fi
+  log "Mirrored GitHub owner and configured token into local/backstage/.env (token hidden)."
 fi
 
 # ── Step 4b: metrics-server ───────────────────────────────────────────────────
