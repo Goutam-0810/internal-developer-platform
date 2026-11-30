@@ -75,7 +75,7 @@ spec:
                     allowedHosts:
                       - github.com
                     allowedOwners:
-                      - platform-demo-idp
+                      - Goutam-0810
                       - Goutam-0810
               required:
                 - repoUrl
