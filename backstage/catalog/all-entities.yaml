@@ -33,6 +33,12 @@ spec:
     - ./groups/platform-team.yaml
     - ./groups/qa-platform-team.yaml
     - ./groups/engineering-managers.yaml
+    - ./groups/data-team.yaml
+    - ./groups/ml-team.yaml
+    - ./groups/android-team.yaml
+    - ./groups/ios-team.yaml
+    - ./groups/frontend-team.yaml
+    - ./groups/backend-team.yaml
     # ── Org: Groups, Users, and the platform System ──────────────────────────
     - ./qa-catalog.yaml
     - ./mobile-catalog.yaml
