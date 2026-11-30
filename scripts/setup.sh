@@ -87,7 +87,7 @@ PYEOF
   echo ""
   echo -e "${CYAN}1. GitHub Personal Access Token (PAT)${RESET} → set GITHUB_TOKEN in local/.env"
   echo "   Create at: https://github.com/settings/personal-access-tokens/new"
-  echo "   Token type: Fine-grained preferred | Repository access: selected repositories | Permissions: Contents (Read and write), Actions (Read), Metadata (Read)"
+  echo "   Token type: Classic | Scopes: repo, workflow (no read:org or delete_repo needed)"
   echo "   Used by: Backstage integrations, scaffolder templates, and DORA exporter"
   echo ""
   echo -e "${CYAN}2. GitHub OAuth App Client ID & Secret${RESET} → set AUTH_GITHUB_CLIENT_ID and"
