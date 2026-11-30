@@ -118,7 +118,7 @@ auth:
 integrations:
   github:
     - host: github.com
-      token: ${GITHUB_TOKEN:-local-dev-no-github}
+      token: ${GITHUB_TOKEN:-}
 
 # Templates are registered per-environment (not in the shared app-config.yaml) to
 # avoid double-registering every template once via app-config.yaml and once via
