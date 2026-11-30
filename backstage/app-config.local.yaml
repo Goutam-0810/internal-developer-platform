@@ -155,12 +155,12 @@ integrations:
 # equivalent note in app-config.aws.yaml, which has the same requirement).
 catalog:
   locations:
-    # backstage/catalog/catalog-info.yaml used to hold 7 hand-written Groups
-    # and 14 fictional Users here — deleted; Users/Groups are now synced from
-    # catalog.providers.githubOrg instead, see ADR-0004. No location entry for
-    # that path any more (an empty file resolves to a null YAML document,
-    # which the catalog reader rejects rather than treating as "no entities").
-    # Auto-discover team Group entities created by the team-namespace scaffold template
+    # Personal account identity and platform Groups are maintained in YAML.
+    - type: file
+      target: /catalog/users/*.yaml
+      rules:
+        - allow: [User]
+    # Team Group entities are committed by the team-namespace scaffolder.
     - type: file
       target: /catalog/groups/*.yaml
       rules:
@@ -175,9 +175,7 @@ catalog:
       target: /catalog/mobile-catalog.yaml
       rules:
         - allow: [Component]
-    # QA platform component and QA Resource entities. qa-team / qa-engineer
-    # used to be hand-written here too — now synced from the GitHub Org
-    # (catalog.providers.githubOrg below) instead, see ADR-0004.
+    # QA platform component and QA Resource entities.
     - type: file
       target: /catalog/qa-catalog.yaml
       rules:
