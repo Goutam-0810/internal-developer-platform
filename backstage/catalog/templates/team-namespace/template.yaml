@@ -96,6 +96,13 @@ spec:
           pattern: '^(arn:aws:iam::[0-9]{12}:role/.+)?$'
 
   steps:
+    - id: fetch-catalog-index
+      name: Fetch the current reviewed catalog index
+      action: fetch:plain
+      input:
+        url: https://github.com/${{ parameters.githubOwner }}/${{ parameters.platformRepo }}/blob/main/backstage/catalog/all-entities.yaml
+        targetPath: backstage/catalog
+
     - id: fetch-group
       name: Generate Backstage Group entity
       action: fetch:template
@@ -107,13 +114,6 @@ spec:
           ownerGroup: ${{ parameters.ownerGroup }}
           githubOwner: ${{ parameters.githubOwner }}
           platformRepo: ${{ parameters.platformRepo }}
-
-    - id: fetch-catalog-index
-      name: Fetch the current reviewed catalog index
-      action: fetch:plain
-      input:
-        url: https://github.com/${{ parameters.githubOwner }}/${{ parameters.platformRepo }}/blob/main/backstage/catalog/all-entities.yaml
-        targetPath: backstage/catalog
 
     - id: update-catalog-index
       name: Register the new Group in the catalog index
