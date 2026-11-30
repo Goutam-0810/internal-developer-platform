@@ -109,13 +109,17 @@ spec:
           platformRepo: ${{ parameters.platformRepo }}
 
     - id: fetch-catalog-index
-      name: Add the new Group to the AWS catalog index
-      action: fetch:template
+      name: Fetch the current reviewed catalog index
+      action: fetch:plain
       input:
-        url: ./catalog-index-skeleton
+        url: https://github.com/${{ parameters.githubOwner }}/${{ parameters.platformRepo }}/blob/main/backstage/catalog/all-entities.yaml
         targetPath: backstage/catalog
-        values:
-          teamName: ${{ parameters.teamName }}
+
+    - id: update-catalog-index
+      name: Register the new Group in the catalog index
+      action: idp:catalog:add-group-index-entry
+      input:
+        teamName: ${{ parameters.teamName }}
 
     - id: fetch-k8s
       name: Render Kubernetes manifests
