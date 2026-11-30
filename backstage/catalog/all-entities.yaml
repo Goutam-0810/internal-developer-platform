@@ -29,6 +29,10 @@ metadata:
   description: Master index of platform Groups, Users, Systems, Domains, APIs and Components
 spec:
   targets:
+    - ./users/goutam.yaml
+    - ./groups/platform-team.yaml
+    - ./groups/qa-platform-team.yaml
+    - ./groups/engineering-managers.yaml
     # ── Org: Groups, Users, and the platform System ──────────────────────────
     # catalog-info.yaml is the one that carries the Group and User entities the
     # dashboard's Teams tile counts.
