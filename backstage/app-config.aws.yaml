@@ -309,10 +309,7 @@ externalLinks:
   # owner/repo where agent-event-router files incident issues. The Incidents
   # page and entity tab read from here; it must match INCIDENT_REPO on the
   # router, or the UI shows an empty list while incidents are being filed.
-  incidentRepo: moatazeldebsy/backstage-platform-template
-  # "Invite User" on the /admin page — the GitHub Org that owns team/user
-  # identity (catalog.providers.githubOrg), not the repo-hosting account.
-  githubOrgUrl: https://github.com/orgs/platform-demo-idp/people
+  incidentRepo: Goutam-0810/internal-developer-platform
   argocd: http://ARGOCD_ALB_URL
   grafana: http://GRAFANA_ALB_URL
   kagent: http://KAGENT_ALB_URL
@@ -369,7 +366,7 @@ integrations:
       token: ${GITHUB_TOKEN}
 
 techRadar:
-  url: https://raw.githubusercontent.com/moatazeldebsy/backstage-platform-template/main/backstage/catalog/tech-radar.json
+  url: https://raw.githubusercontent.com/Goutam-0810/backstage-platform-template/main/backstage/catalog/tech-radar.json
 
 techdocs:
   publisher:
@@ -442,34 +439,6 @@ catalog:
           frequency: { minutes: 15 }
           timeout: { minutes: 3 }
 
-    # GitHub org sync — automatically imports User and Group entities from the GitHub
-    # organisation so teams don't need to maintain User/Group YAML manually.
-    # Members, team memberships, and avatars stay in sync with GitHub at the schedule below.
-    # This block sat here inert for a while with no consumer (see ADR-0004) — it's
-    # live now that @backstage/plugin-catalog-backend-module-github-org is
-    # registered in index.ts. Group entities get cost-budget/cost-namespace
-    # annotations merged back in via idpGithubOrgTeamMetadataModule, keyed off
-    # catalog.teamMetadata in app-config.yaml.
-    #
-    # NOTE: catalog.providers.githubOrg is read directly as a single provider
-    # config (or an array of them for multiple orgs) — readDefinitionsFromConfig
-    # in @backstage/plugin-catalog-backend-module-github-org does `getConfig`/
-    # `getConfigArray` on this exact key, so nesting it one level deeper (e.g.
-    # under an `idpOrgSync:` key, as this block did before) fails at startup
-    # with "Missing required config value at 'catalog.providers.githubOrg.id'".
-    # `orgs` is a plain array of org-name strings too, not `{name: ...}` objects.
-    githubOrg:
-      id: idpOrgSync
-      githubUrl: https://github.com
-      # Deliberately a different org than catalog.providers.github.idpOrg above:
-      # the platform repo and scaffolded services live under the moatazeldebsy
-      # personal account, but GitHub Orgs cannot be created on top of a personal
-      # account (verified against this one — see ADR-0004) — team/user identity
-      # sync needs a real Org, so it points at a separate one.
-      orgs: [platform-demo-idp]
-      schedule:
-        frequency: { minutes: 30 }
-        timeout: { minutes: 5 }
 
 # Backstage permission framework.
 # Requires @backstage/plugin-permission-backend and a policy plugin in packages/backend.
