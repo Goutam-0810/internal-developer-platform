@@ -677,6 +677,20 @@ _start_backstage() {
   _ensure_local_secret AUTH_SESSION_SECRET
   _ensure_local_secret CATALOG_EXPORTER_TOKEN
   _ensure_local_secret BACKSTAGE_AUTH_SECRET
+  _github_owner="${GITHUB_ORG:-Goutam-0810}"
+  if grep -q '^GITHUB_OWNER=' "$backstage_env"; then
+    sed -i.bak "s|^GITHUB_OWNER=.*|GITHUB_OWNER=${_github_owner}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+  else
+    echo "GITHUB_OWNER=${_github_owner}" >> "$backstage_env"
+  fi
+  _shared_token="$(grep -E '^GITHUB_TOKEN=' "${ROOT_DIR}/local/.env" 2>/dev/null | cut -d= -f2- | tr -d '"' || true)"
+  if [[ -n "$_shared_token" ]]; then
+    if grep -q '^GITHUB_TOKEN=' "$backstage_env"; then
+      sed -i.bak "s|^GITHUB_TOKEN=.*|GITHUB_TOKEN=${_shared_token}|" "$backstage_env" && rm -f "${backstage_env}.bak"
+    else
+      echo "GITHUB_TOKEN=${_shared_token}" >> "$backstage_env"
+    fi
+  fi
   POSTGRES_PASSWORD="$(grep -E '^POSTGRES_PASSWORD=' "$backstage_env" | cut -d= -f2-)"
   if [[ "$PROVIDER" == "kind" ]]; then
     kubectl config use-context "kind-${CLUSTER_NAME}" 2>/dev/null || true
