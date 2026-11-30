@@ -10,6 +10,8 @@ app:
   # bootstrap-ai.sh --aws had never been run. Same requirement as the local
   # overlay in scripts/lib.sh (write_backstage_ai_overlay).
   extensions:
+    - page:custom-pages/copilot-metrics:
+        disabled: true
     # The standalone Kubernetes route renders the entity Kubernetes tab outside
     # any entity context and dies with "Entity context is not available".
     - page:kubernetes:
