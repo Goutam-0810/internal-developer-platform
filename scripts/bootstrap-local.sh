@@ -1127,6 +1127,7 @@ apply_backstage_k8s_objects
 
 # ── Step 4d: Backstage K8s credentials ───────────────────────────────────────
 log "Step 4d: Extracting K8s credentials for Backstage plugin..."
+[[ -f "${ROOT_DIR}/local/backstage/.env" ]] || cp "${ROOT_DIR}/local/backstage/.env.example" "${ROOT_DIR}/local/backstage/.env"
 "${ROOT_DIR}/scripts/get-k8s-credentials.sh"
 log "  K8s credentials written to local/backstage/.env"
 
@@ -1324,9 +1325,10 @@ if ! $SKIP_OBS; then
   if [[ "$_grafana_auth_code" != "200" ]]; then
     _old_auth_code="$(curl -sS -o /dev/null -w '%{http_code}' -u admin:admin http://localhost:3000/api/user || true)"
     if [[ "$_old_auth_code" == "200" ]]; then
+      _grafana_password_payload="$(printf '{"oldPassword":"admin","newPassword":"%s","confirmNew":"%s"}' "$_grafana_admin_password" "$_grafana_admin_password")"
       _rotate_code="$(curl -sS -o /dev/null -w '%{http_code}' -X PUT -u admin:admin \
         -H 'Content-Type: application/json' \
-        -d "{\\"oldPassword\\":\\"admin\\",\\"newPassword\\":\\"$_grafana_admin_password\\",\\"confirmNew\\":\\"$_grafana_admin_password\\"}" \
+        --data-binary "$_grafana_password_payload" \
         http://localhost:3000/api/user/password || true)"
       [[ "$_rotate_code" == "200" ]] || warn "Grafana password rotation API returned HTTP ${_rotate_code}."
     else
