@@ -615,10 +615,10 @@ jobs:
   # continue-on-error: true until SONAR_TOKEN is added as a repo secret —
   # without it this step fails harmlessly rather than blocking merges.
   # Forked-repo PRs never see the secret, so this only runs meaningfully on
-  # pushes to the origin repo.
+  # pushes to this repository.
   sonarcloud:
     needs: [changes, backstage-compile]
-    if: needs.changes.outputs.backstage == 'true' && github.repository == 'moatazeldebsy/backstage-platform-template'
+    if: needs.changes.outputs.backstage == 'true' && github.repository == 'Goutam-0810/internal-developer-platform'
     runs-on: ubuntu-latest
     permissions:
       contents: read
