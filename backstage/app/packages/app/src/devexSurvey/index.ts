@@ -1,1 +1,0 @@
-export { devexSurveyPlugin } from './plugin';
