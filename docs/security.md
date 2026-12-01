@@ -2,7 +2,7 @@
 
 This page documents the security posture of the platform template — what has been hardened, where the remaining gaps are, and the rationale behind a few decisions that are not obvious from the code alone.
 
-For vulnerability disclosure, see [`SECURITY.md`](https://github.com/moatazeldebsy/backstage-platform-template/blob/main/SECURITY.md) at the repo root.
+For vulnerability disclosure, see [`SECURITY.md`](https://github.com/Goutam-0810/internal-developer-platform/blob/main/SECURITY.md) at the repo root.
 
 ## Dependency vulnerability remediation
 
@@ -131,7 +131,7 @@ These settings are in effect only in the AWS config. Local Kind development stil
 
 ### Ingress TLS is not configured
 
-> **Status: open.** Tracked in [#310](https://github.com/moatazeldebsy/backstage-platform-template/issues/310). Read this before putting real users on the platform.
+> **Status: open.** Tracked in [#310](https://github.com/Goutam-0810/internal-developer-platform/issues/310). Read this before putting real users on the platform.
 
 The TLS hardening above covers the *database* connection. It does **not** cover ingress. As shipped, every ingress on the AWS cluster serves plain HTTP on port 80 — no `alb.ingress.kubernetes.io/certificate-arn` annotation, no `spec.tls` block, and no cert-manager installed:
 
@@ -155,7 +155,7 @@ The pieces are mostly present already — `terraform/acm.tf` provisions a wildca
    ```
 4. **Flip the URLs to `https://`** — `APP_BASE_URL` and `app.baseUrl` / `backend.baseUrl` in `backstage/app-config.aws.yaml`.
 5. **Drop ArgoCD's plaintext flags** — remove `--insecure` from `extraArgs` and set `server.insecure: false`.
-6. **Only then** narrow the CSP: set `upgrade-insecure-requests: true` and restrict `connect-src` ([#316](https://github.com/moatazeldebsy/backstage-platform-template/issues/316)). Doing this before HTTPS is live will break the app.
+6. **Only then** narrow the CSP: set `upgrade-insecure-requests: true` and restrict `connect-src` ([#316](https://github.com/Goutam-0810/internal-developer-platform/issues/316)). Doing this before HTTPS is live will break the app.
 
 #### Plan for the cutover
 
@@ -179,4 +179,4 @@ The [readiness checklist](readiness-checklist.md) calls these out before promoti
 
 ## Reporting
 
-See [`SECURITY.md`](https://github.com/moatazeldebsy/backstage-platform-template/blob/main/SECURITY.md) for the private-disclosure process.
+See [`SECURITY.md`](https://github.com/Goutam-0810/internal-developer-platform/blob/main/SECURITY.md) for the private-disclosure process.
