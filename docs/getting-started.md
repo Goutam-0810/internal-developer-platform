@@ -39,14 +39,14 @@ Locally this takes **about 15–20 minutes** and needs no cloud account. On AWS 
 ## 1. Start the platform
 
 Clone the repository and run the setup wizard. It personalises the placeholders
-(your GitHub org replaces `moatazeldebsy` across the repo), then bootstraps the
+(the setup wizard personalises repository-specific placeholders), then bootstraps the
 environment you choose.
 
 ### Local (Kind)
 
 ```bash
-git clone https://github.com/moatazeldebsy/backstage-platform-template
-cd backstage-platform-template
+git clone https://github.com/Goutam-0810/internal-developer-platform
+cd internal-developer-platform
 ./scripts/setup.sh        # choose "local" when prompted
 ```
 
@@ -81,8 +81,8 @@ list is in [Local Setup → Bootstrap](local-setup.md#bootstrap-1015-min).
 aws configure                  # or: aws sso login
 aws sts get-caller-identity    # confirm the account
 
-git clone https://github.com/moatazeldebsy/backstage-platform-template
-cd backstage-platform-template
+git clone https://github.com/Goutam-0810/internal-developer-platform
+cd internal-developer-platform
 ./scripts/verify-secrets.sh    # check every API key before spending 40 minutes
 ./scripts/setup.sh             # choose "aws" when prompted
 ```
@@ -174,9 +174,7 @@ scorecard, TechDocs and Kubernetes status in one place.
 <details markdown="1">
 <summary>ArgoCD shows no apps?</summary>
 
-`local/argocd/app-of-apps-local.yaml` still names `moatazeldebsy` instead of your
-GitHub org, so personalisation didn't run. Re-run `./scripts/setup.sh`. Other
-first-run failures are in [Troubleshooting](TROUBLESHOOTING.md).
+Check the repository URL in `local/argocd/app-of-apps-local.yaml` and rerun `./scripts/setup.sh` if it still points to an upstream repository. Other first-run failures are in [Troubleshooting](TROUBLESHOOTING.md).
 
 </details>
 
@@ -258,8 +256,8 @@ The assistant then appears in Backstage under **AI Assistant**. See
 ## The whole flow, end to end
 
 ```bash
-git clone https://github.com/moatazeldebsy/backstage-platform-template
-cd backstage-platform-template
+git clone https://github.com/Goutam-0810/internal-developer-platform
+cd internal-developer-platform
 ./scripts/setup.sh                                   # 1. personalise + bootstrap ("local")
 open http://backstage.idp.local                      # 2. developer portal
 curl http://hello-service.idp.local                  # 3. reference service
