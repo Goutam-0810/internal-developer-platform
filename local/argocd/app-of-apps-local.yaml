@@ -17,7 +17,7 @@ spec:
           #   services/<name>/          → legacy / platform-owned services (this ApplicationSet)
           #   teams/<team>/services/<name>/  → team-owned services (per-team ApplicationSet)
           - git:
-              repoURL: https://github.com/moatazeldebsy/backstage-platform-template.git
+              repoURL: https://github.com/Goutam-0810/internal-developer-platform.git
               revision: HEAD
               directories:
                 - path: services/*
@@ -66,7 +66,7 @@ spec:
     spec:
       project: default
       sources:
-        - repoURL: https://github.com/moatazeldebsy/backstage-platform-template.git
+        - repoURL: https://github.com/Goutam-0810/internal-developer-platform.git
           targetRevision: HEAD
           path: helm/service-template
           helm:
@@ -83,7 +83,7 @@ spec:
             valueFiles:
               - $values/services/{{path.basename}}/{{valuesFile}}
               - $values/services/{{path.basename}}/helm-values-rollout-{{env}}.yaml
-        - repoURL: https://github.com/moatazeldebsy/backstage-platform-template.git
+        - repoURL: https://github.com/Goutam-0810/internal-developer-platform.git
           targetRevision: HEAD
           ref: values
       destination:
@@ -116,7 +116,7 @@ metadata:
 spec:
   generators:
     - git:
-        repoURL: https://github.com/moatazeldebsy/backstage-platform-template.git
+        repoURL: https://github.com/Goutam-0810/internal-developer-platform.git
         revision: HEAD
         directories:
           - path: kubernetes/teams/*
@@ -129,7 +129,7 @@ spec:
     spec:
       project: default
       source:
-        repoURL: https://github.com/moatazeldebsy/backstage-platform-template.git
+        repoURL: https://github.com/Goutam-0810/internal-developer-platform.git
         targetRevision: HEAD
         path: "{{path}}"
       destination:
