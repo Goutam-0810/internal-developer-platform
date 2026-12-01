@@ -5,19 +5,19 @@ import {themes as prismThemes} from 'prism-react-renderer';
 // Public docs site. It reads the same ../docs folder that mkdocs.yml renders
 // in the Backstage TechDocs tab, so pages must stay plain Markdown that both
 // renderers understand.
-const repoUrl = 'https://github.com/moatazeldebsy/backstage-platform-template';
+const repoUrl = 'https://github.com/Goutam-0810/internal-developer-platform';
 
 const config: Config = {
   title: 'Internal Developer Platform',
   tagline: 'Golden-path platform for building and deploying services on EKS',
 
-  url: 'https://moatazeldebsy.github.io',
-  baseUrl: '/backstage-platform-template/',
+  url: 'https://goutam-0810.github.io',
+  baseUrl: '/internal-developer-platform/',
   // Keeps MkDocs' /page/ URLs, so existing inbound links still resolve.
   trailingSlash: true,
 
-  organizationName: 'moatazeldebsy',
-  projectName: 'backstage-platform-template',
+  organizationName: 'Goutam-0810',
+  projectName: 'internal-developer-platform',
   deploymentBranch: 'gh-pages',
 
   onBrokenLinks: 'throw',
