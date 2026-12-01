@@ -5,7 +5,7 @@ Backstage is the front door. ArgoCD, Crossplane, Prometheus, OPA/Gatekeeper and 
 opt-in AI layer do the work behind it, the same way on a laptop (Kind) as on AWS (EKS).
 
 > **See it in the live demo:** click through every portal page, filled with demo data,
-> at [moatazeldebsy.github.io/backstage-platform-template/demo/](https://moatazeldebsy.github.io/backstage-platform-template/demo/).
+> at [GitHub Pages demo](https://goutam-0810.github.io/internal-developer-platform/demo/).
 > No cluster needed.
 
 **New here?** Start with the [Quickstart](getting-started.md). It takes 15–20 minutes
@@ -68,4 +68,4 @@ locally and needs no cloud account.
 - [CLI Reference](cli-reference.md): `idp` commands and flags
 - [Scripts Reference](scripts-reference.md): every `scripts/*.sh`, grouped into day-0, day-1 and day-2
 - [Design Decisions](design/adr-0001-batch-orchestration.md): ADR-0001 to ADR-0009
-- [Roadmap](https://github.com/users/moatazeldebsy/projects/5): tracked as GitHub issues
+- [Roadmap](https://github.com/Goutam-0810/internal-developer-platform/issues): tracked as GitHub issues
