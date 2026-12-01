@@ -20,22 +20,30 @@ Developer                Platform
 7. Done — service live   > http://<name>.idp.local
 ```
 
-### AWS (planned)
+### AWS (EKS — after AWS prerequisites are configured)
 
 ```
-Developer                Platform
-─────────                ────────
-1. Open Backstage
-2. Choose template ──────> Scaffolder creates GitHub repo + README
-3. Clone & code          > CI/CD workflow is pre-wired
-4. Add AWS secrets ──────> AWS_ROLE_ARN in repo settings
-5. git push ─────────────> GitHub Actions triggers
-                         > Build Docker image
-                         > Push to Amazon ECR
-                         > helm upgrade --install on EKS
-                         > Deployment verified
-6. Done — service live   > Logs/metrics in CloudWatch + Grafana
+Developer                         Platform
+---------                         --------
+1. Choose an AWS-enabled template  Backstage Scaffolder creates the service
+                                   repository and a GitOps PR for its Helm values
+2. Clone, implement and push       Service CI validates the code
+3. Merge to main                  Build and Deploy workflow runs for changed services
+4.                                  Lint, security checks, tests, coverage and
+                                    container smoke test
+5.                                  GitHub OIDC assumes the configured AWS role
+                                    and pushes the image to Amazon ECR
+6.                                  The image is signed and its immutable tag is
+                                    committed to services/<name>/helm-values-aws.yaml
+7.                                  ArgoCD detects the Git change and syncs the
+                                    shared Helm chart to EKS
+8. Observe                         Backstage, Grafana and CloudWatch
 ```
+
+The ECR publish and image-tag update steps require the `AWS_ROLE_ARN` repository
+secret. The tag update also uses the configured platform-repository token.
+Without the AWS role secret, those AWS-specific steps are skipped; a successful
+local run does not mean the EKS environment has been provisioned.
 
 ## Step-by-Step for Developers
 
@@ -112,7 +120,7 @@ See [crossplane.md](crossplane.md) for the full flow.
 ### 2. Clone your new repo
 
 ```bash
-git clone https://github.com/moatazeldebsy/<service-name>
+git clone https://github.com/<github-owner>/<service-name>.git
 cd <service-name>
 ```
 
@@ -200,7 +208,7 @@ helm upgrade --install <name> ./helm/service-template \
 
 Access the service at `http://<name>.idp.local` (add to `/etc/hosts` if needed).
 
-### 6. Deploy to AWS (when ready)
+### 6. Deploy to AWS
 
 Scaffolding already opened a GitOps pull request against the platform repo adding
 `services/<name>/helm-values-aws.yaml`, whose image repository is the ECR
