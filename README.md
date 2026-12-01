@@ -13,13 +13,9 @@ A Backstage developer portal, golden-path Helm chart, 59 scaffold templates, an 
 
 ![Platform Planes](docs/assets/platform-planes.png)
 
-<video src="https://github.com/user-attachments/assets/1f62cfc3-f645-4960-b0f7-9725324c9a13"
-       poster="docs/assets/idp-platform-teaser-thumbnail.jpg"
-       controls muted loop playsinline width="100%">
-  <a href="https://github.com/user-attachments/assets/1f62cfc3-f645-4960-b0f7-9725324c9a13"><img src="docs/assets/idp-platform-teaser-thumbnail.jpg" alt="Watch the platform teaser" width="100%"></a>
-</video>
 
-**▶ [Watch the 75-second teaser](https://github.com/user-attachments/assets/1f62cfc3-f645-4960-b0f7-9725324c9a13)** · **[Screenshots](docs/screenshots.md)**
+
+**[Screenshots](docs/screenshots.md)**
 
 </div>
 
