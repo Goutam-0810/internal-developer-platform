@@ -84,6 +84,8 @@ All URLs and credentials: [Local Setup → Access services](docs/local-setup.md#
 
 ## Documentation
 
+Start with the [Quickstart](docs/getting-started.md) for a guided local installation. The [documentation index](docs/index.md) links architecture, workflows, operating guides and reference material.
+
 | Doc | Description |
 |---|---|
 | [Local Setup](docs/local-setup.md) | Full local walkthrough, URLs, integrations |
