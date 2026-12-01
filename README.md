@@ -46,6 +46,18 @@ The platform follows a **scaffold → validate → build → deploy → observe*
 
 The flow and its local/AWS differences are documented in the [Golden Path guide](docs/golden-path.md) and [Platform Architecture](docs/architecture.md). The [Docs workflow](.github/workflows/docs.yml) separately builds the documentation site and publishes it from `main`.
 
+## Screenshots
+
+These are repository screenshots from the running developer portal. The [full screenshot gallery](docs/screenshots.md) includes the catalog, scaffolder, GitOps, scorecards, observability and AI/ML views.
+
+![Backstage platform dashboard](docs/assets/screenshots/platform-dashboard.jpg)
+
+![Software catalog](docs/assets/screenshots/catalog-components.jpg)
+
+![Software scaffolder templates](docs/assets/screenshots/scaffolder-templates.jpg)
+
+![Grafana IDP services dashboard](docs/assets/screenshots/grafana-idp-services.jpg)
+
 ## Quick start
 
 ### Prerequisites
@@ -55,7 +67,7 @@ The flow and its local/AWS differences are documented in the [Golden Path guide]
 | **Local (Kind)** | `git`, `docker`, `kind` ≥ 0.27, `kubectl`, `helm` ≥ 3.14 — `brew install kind kubectl helm docker` on macOS |
 | **AWS** | Everything above, plus `aws` CLI (run `aws configure`), `terraform` ≥ 1.5, `jq` |
 
-Give Docker **13 GB** for the core platform, or **16 GB** for everything including AI/ML. See [machine requirements](docs/local-setup.md#machine-requirements--and-what-to-do-if-you-dont-have-them).
+The full core install is resource-intensive: budget about **13 GB of Docker VM memory**; the complete AI/ML layer needs more. For a smaller local environment, use the documented lean mode (`--skip-obs --skip-policies --skip-dora`) to keep Backstage, ArgoCD and the reference service while omitting optional observability and policy components. See [machine requirements and lean-mode commands](docs/local-setup.md#machine-requirements-and-what-to-do-if-you-dont-have-them).
 
 ### Install
 
