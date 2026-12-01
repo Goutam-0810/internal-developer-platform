@@ -1,7 +1,7 @@
 site_name: Internal Developer Platform
 site_description: Golden-path platform for building and deploying services on EKS
-repo_url: https://github.com/moatazeldebsy/backstage-platform-template
-repo_name: moatazeldebsy/backstage-platform-template
+repo_url: https://github.com/Goutam-0810/internal-developer-platform
+repo_name: Goutam-0810/internal-developer-platform
 edit_uri: edit/main/docs/
 
 # This file only drives the Backstage TechDocs tab (catalog-info.yaml:
