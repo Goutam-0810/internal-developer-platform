@@ -1,4 +1,4 @@
-# Contributing to backstage-platform-template
+# Contributing to internal-developer-platform
 
 Thank you for your interest in contributing! This project is a community-maintained GitHub template for building Internal Developer Platforms with Backstage, Helm, and AWS EKS.
 
@@ -14,8 +14,8 @@ Thank you for your interest in contributing! This project is a community-maintai
 1. Clone the repo and run the one-time setup:
 
 ```bash
-git clone https://github.com/moatazeldebsy/backstage-platform-template.git
-cd backstage-platform-template
+git clone https://github.com/Goutam-0810/internal-developer-platform.git
+cd internal-developer-platform
 ./scripts/setup.sh
 ```
 
