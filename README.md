@@ -34,6 +34,18 @@ A Backstage developer portal, golden-path Helm chart, 59 scaffold templates, an 
 - **Infrastructure**: Terraform for the foundation plus Crossplane for per-service resources, in one AWS region across three AZs. See [Crossplane vs Terraform](docs/crossplane-vs-terraform.md) and [ADR-0009](docs/design/adr-0009-single-region-multi-az.md).
 - **Opt-in extra**: the [Agentic Development Platform](docs/agentic-platform.md), which adds agents behind a human-approval gate.
 
+## Developer workflow
+
+The platform follows a **scaffold → validate → build → deploy → observe** workflow.
+
+1. **Create a service:** open Backstage, choose a golden-path template and provide the service details. The Scaffolder generates the service repository, CI workflow, Dockerfile, Helm values and Backstage catalog metadata.
+2. **Validate changes:** push code to GitHub. The service CI runs the applicable linting, dependency/security checks, tests, coverage gate and container smoke test. The platform repository also has a [CI workflow](.github/workflows/ci.yml) for platform-level checks.
+3. **Deploy locally:** build and push the image to the local registry at `localhost:5003`, then use Backstage's **Deploy Service to local Kind cluster** action (or the documented Helm command). ArgoCD keeps GitOps-managed resources in sync.
+4. **Deploy on AWS when configured:** the [Build and Deploy workflow](.github/workflows/build-and-deploy.yml) validates changed services, authenticates to AWS with GitHub OIDC when `AWS_ROLE_ARN` is configured, pushes and signs the image in ECR, then commits the immutable image tag to the platform repository's Helm values. ArgoCD detects that Git change and deploys with the shared Helm chart; CI does not run `helm upgrade` directly against EKS. The ECR/tag-update jobs skip when the AWS role secret is absent.
+5. **Operate and observe:** use the Backstage catalog, Kubernetes status, DORA/scorecards and Grafana dashboards to inspect the service. The AI/ML layer is optional and is installed separately.
+
+The flow and its local/AWS differences are documented in the [Golden Path guide](docs/golden-path.md) and [Platform Architecture](docs/architecture.md). The [Docs workflow](.github/workflows/docs.yml) separately builds the documentation site and publishes it from `main`.
+
 ## Quick start
 
 ### Prerequisites
